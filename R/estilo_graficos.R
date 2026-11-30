@@ -12,7 +12,7 @@ verde     <- "#2f7d4a"
 gris      <- "#a3a29d"
 morado    <- "#6b3fa0"
 rosado    <- "#b0306a"
-tinta     <- "#0b0b0b"
+tinta     <- "#1c1c1a"
 tinta_2   <- "#52514e"
 rampa     <- c("#f1f5f1", "#d4e5d8", "#a7cbb0", "#72a982", "#428556", "#27613a", "#163f25")
 
@@ -36,8 +36,9 @@ theme_set(
 )
 
 # 3. Formatos ------
-miles <- label_number(big.mark = ".", decimal.mark = ",")
-pct   <- label_percent(accuracy = 1, decimal.mark = ",")
+#### se redondea antes con janitor::round_half_up (el 0,5 sube), no al par como round()
+miles <- function(x) label_number(big.mark = ".", decimal.mark = ",")(janitor::round_half_up(x))
+pct   <- function(x) label_percent(accuracy = 1, decimal.mark = ",")(janitor::round_half_up(x, 2))
 fmt_fecha <- function(x) format(x, "%d-%m-%Y")
 anio_corto <- function(x) paste0("'", substr(as.character(x), 3, 4))
-coma <- function(x, d = 2) sub("-", "−", format(round(x, d), nsmall = d, decimal.mark = ","), fixed = TRUE)
+coma <- function(x, d = 2) sub("-", "−", format(janitor::round_half_up(x, d), nsmall = d, decimal.mark = ","), fixed = TRUE)

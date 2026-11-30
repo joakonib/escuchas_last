@@ -14,6 +14,7 @@ Se actualiza cada vez que se agrega una fuente nueva.
 | [API pública de Deezer](https://developers.deezer.com/api) — `search/artist`, `search/album` | Fotos de artistas y portadas de discos (solo coincidencias exactas de nombre) | `R/imagenes.R` → `data/imagenes/` |
 | Datos de la cuenta de Spotify (`StreamingHistory_music_*`, 15-10-2025 al 30-10-2026) | Cada reproducción del último año: fin al minuto (UTC), artista, canción y milisegundos escuchados | `R/datos.R` → `leer_spotify()`; `01.1.consolidar_escuchas.R` la cruza con Last.fm y rellena sus huecos → `data/escuchas_consolidadas.parquet` |
 | Historial ampliado de Spotify (*pendiente*) | Todo el historial, con hora al segundo | Rellenar huecos de años anteriores |
+| [API de MusicBrainz](https://musicbrainz.org/doc/MusicBrainz_API) — `release` (con `release-groups`) y búsqueda de `release-group` | Año del primer lanzamiento de cada disco con 3 escuchas o más | `04.2.descargar_lanzamientos.R` → `data/lanzamientos.parquet`; reporte general, sección "Mi música y las etapas de mi vida" |
 
 ## Marcos de análisis
 
@@ -34,6 +35,7 @@ Se actualiza cada vez que se agrega una fuente nueva.
 | DeNora (2000), *Music in Everyday Life* | La música como "tecnología del yo" para regular el ánimo en la vida cotidiana | Sección "Mi ritmo" |
 | Zajonc (1968), efecto de mera exposición; Berlyne (1971), *Aesthetics and Psychobiology* | Repetición y gusto, curva en U invertida | Pestaña "En loop" |
 | Krumhansl y Zupnick (2013), *Cascading reminiscence bumps in popular music*, Psychological Science | Pico de reminiscencia musical | Pestaña "Ranking año a año" |
+| Arnett (2000), *Emerging adulthood*, American Psychologist; Bonneville-Roussy, Rentfrow, Xu y Potter (2013), *Music through the ages*, Journal of Personality and Social Psychology | La adultez emergente como etapa de exploración y la apertura musical que se asienta con la edad | Reporte general: "Las eras en mi vida" y "¿Se me cierra el gusto?" |
 | Grimm (1987), *CONISS: a FORTRAN 77 program for stratigraphically constrained cluster analysis*, Computers & Geosciences | Clustering jerárquico con restricción de contigüidad (Ward) | Sección "Mis eras musicales" |
 | Blei, Ng y Jordan (2003), *Latent Dirichlet Allocation*, Journal of Machine Learning Research | Modelo de tópicos | Laboratorio: "Playlists ocultas" (y respaldo de los temas de las letras) |
 | Grootendorst (2022), *BERTopic: Neural topic modeling with a class-based TF-IDF procedure*, arXiv:2203.05794 | Enfoque de temas por significado: embeddings, reducción, agrupación y c-TF-IDF | Temas de las letras (`R/temas_semanticos.R`) |
@@ -69,6 +71,7 @@ Se actualiza cada vez que se agrega una fuente nueva.
 | Cleveland, Cleveland, McRae y Terpenning (1990), *STL: A Seasonal-Trend Decomposition Procedure Based on Loess*, Journal of Official Statistics; Wang, Smith y Hyndman (2006), *Characteristic-based clustering for time series data*, Data Mining and Knowledge Discovery; Holt (1957) y Winters (1960) | Descomposición en tendencia, estacionalidad y resto; fuerza de cada componente; pronóstico con suavizamiento exponencial | Reporte general: "Tendencia y estaciones" (La línea de tiempo) |
 | Harris (1954), *Distributional structure*, Word; Mikolov y otros (2013), *Distributed representations of words and phrases*, NeurIPS; Levy y Goldberg (2014), *Neural word embedding as implicit matrix factorization*, NeurIPS; Barkan y Koenigstein (2016), *Item2vec*, IEEE MLSP; McInnes, Healy y Melville (2018), UMAP | Vectores de artistas a partir de la co-escucha en sesión (PPMI + SVD, equivalente a word2vec) y su mapa en un plano | Reporte general: "Mi mapa de artistas" (Laboratorio), en reemplazo del ACM |
 | Kleinberg (2003), *Bursty and hierarchical structure in streams*, Data Mining and Knowledge Discovery | Detección de ráfagas con un autómata de dos estados y el algoritmo de Viterbi | Reporte general: "Temporadas de obsesión" (Obsesiones y amores olvidados) |
+| Cox (1972), *Regression models and life-tables*, JRSS B; Grambsch y Therneau (1994), prueba de riesgos proporcionales; Hosmer, Lemeshow y Sturdivant (2013), *Applied Logistic Regression* | Modelo de Cox para la permanencia de un artista y regresión logística para la exploración en una sesión | Reporte general: "¿Cuánto dura un amor musical?" (Laboratorio) y "¿Qué me empuja a explorar?" |
 | Rabiner (1989), *A tutorial on hidden Markov models*, Proceedings of the IEEE; Visser y Speekenbrink (2010), *depmixS4*, Journal of Statistical Software; Schwarz (1978), *Estimating the dimension of a model*, Annals of Statistics | Modelo oculto de Markov gaussiano sobre las sesiones; número de estados con BIC | Reporte general: "Mis modos de escucha" (Mi ánimo musical) |
 
 ## Cruces

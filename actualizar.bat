@@ -53,6 +53,8 @@ if exist .venv\Scripts\python.exe call :reintentar "Anclas" .venv\Scripts\python
 call :reintentar "Clima" %RSCRIPT% scripts\04.descargar_clima.R
 rem Audio de las canciones de mis playlists (ReccoBeats); incremental
 call :reintentar "Audio" %RSCRIPT% scripts\04.1.descargar_audio.R
+rem Anio de lanzamiento de cada disco (MusicBrainz, 1 consulta por segundo); incremental
+call :reintentar "Lanzamientos" %RSCRIPT% scripts\04.2.descargar_lanzamientos.R
 rem Chequeo de letras (paso 2.1): queda en el log
 %RSCRIPT% scripts\05.chequear_letras.R >> %LOG% 2>&1
 

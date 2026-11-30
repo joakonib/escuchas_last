@@ -116,6 +116,8 @@ reintentar 4 "Letras" "$R" scripts/03.descargar_letras.R
 reintentar 4 "Clima" "$R" scripts/04.descargar_clima.R
 # Audio de las canciones de mis playlists (ReccoBeats); incremental
 reintentar 4 "Audio" "$R" scripts/04.1.descargar_audio.R
+# Año de lanzamiento de cada disco (MusicBrainz, 1 consulta por segundo); incremental
+reintentar 4 "Lanzamientos" "$R" scripts/04.2.descargar_lanzamientos.R
 
 # 2. Chequeo de letras
 "$R" scripts/05.chequear_letras.R >> "$LOG" 2>&1

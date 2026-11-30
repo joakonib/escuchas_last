@@ -39,8 +39,8 @@ n_artistas <- n_distinct(canciones$artista)
 cobertura <- canciones %>%
   left_join(letras, by = c("artista", "cancion")) %>%
   summarise(
-    pct_grupo = round(100 * sum(n[n >= min_letras]) / sum(n))
-    ,pct_letra = round(100 * sum(n[con_letra %in% TRUE]) / sum(n))
+    pct_grupo = redondear(100 * sum(n[n >= min_letras]) / sum(n))
+    ,pct_letra = redondear(100 * sum(n[con_letra %in% TRUE]) / sum(n))
     ,revisadas = sum(!is.na(con_letra))
     ,con_letra = sum(con_letra, na.rm = TRUE)
   )
@@ -359,6 +359,26 @@ y la suma sobre los artistas da los artistas esperados. Se suma solo sobre los a
 **En detalle.** Se toman las sesiones de cinco canciones o más con ánimo conocido. Cada una se describe con el logaritmo de su número de canciones, la variedad (artistas distintos dividido por canciones), el % de canciones escuchadas por primera vez, y la valencia y la energía promedio de sus artistas, todos estandarizados. Se ajusta un modelo oculto de Markov con emisiones gaussianas independientes (Rabiner, 1989; paquete `depmixS4`, Visser y Speekenbrink, 2010) por el algoritmo EM, con 3 a 6 estados y tres arranques cada uno, y se elige el de menor BIC (Schwarz, 1978). Cada sesión recibe su modo más probable con el algoritmo de Viterbi. Los nombres se asignan en orden según el promedio más marcado: «Exploración» (más canciones nuevas), «Maratón» (más larga), «Picoteo» (más variedad), «Lo de siempre» (menos novedad), y los restantes según su energía.
 
 **Limitaciones.** El EM puede quedar en óptimos locales, lo cual se mitiga con varios arranques. Los nombres son una interpretación de los promedios, y si el número de modos cambia en una corrida, también pueden cambiar.
+
+#### 🎂 Etapas de vida y edad de la música
+
+::: {.callout-note appearance="simple" icon="false"}
+**En simple.** Cada escucha se ubica en una etapa de mi vida y cada disco en la etapa de mi vida en que salió, para ver cómo cambió mi gusto al crecer, si descubro menos con la edad y de qué época es la música que pongo.
+:::
+
+**En detalle.** La fecha de nacimiento se lee desde `.Renviron` (`FECHA_NACIMIENTO`), que no se sube a GitHub, y el reporte muestra solo el nombre de cada etapa (adolescencia, primeros veinte, segunda mitad de los veinte, primeros treinta, mitad de los treinta), nunca edades ni fechas de corte, para que no se pueda deducir la edad. Las eras se cruzan con las etapas mes a mes (`data/eras.parquet`). La apertura por etapa usa la misma rarefacción de Hurlbert que "Descubrir a igual esfuerzo", con el tamaño de la etapa con menos escuchas. El año de lanzamiento viene de MusicBrainz (`scripts/04.2.descargar_lanzamientos.R`), como la fecha del primer lanzamiento del grupo de lanzamiento, para no confundir un disco con su reedición. La edad de la música es el año de escucha menos el año de lanzamiento (mediana por año, solo años con 500 escuchas con dato o más). Para el pico de reminiscencia (Krumhansl y Zupnick, 2013) se cuentan las escuchas según la etapa de mi vida en que salió el disco y se dividen por los años de lanzamiento que abarca cada etapa, ya que las etapas duran distinto.
+
+**Limitaciones.** El historial parte en mis primeros veinte, por lo cual esa etapa está representada solo en parte y no hay datos de lo que escuchaba en la adolescencia. Los discos sin año en MusicBrainz quedan fuera, y los recopilatorios pueden figurar con un año más reciente que el de sus canciones.
+
+#### 📐 Modelos multivariados: Cox y regresión logística
+
+::: {.callout-note appearance="simple" icon="false"}
+**En simple.** Dos modelos que miran varios factores a la vez, para saber el efecto de cada uno descontando el resto: qué hace que un artista se quede en mi vida y qué hace que una sesión traiga un artista nuevo.
+:::
+
+**En detalle.** *Cox.* Modelo de riesgos proporcionales (Cox, 1972; paquete `survival`) sobre los artistas con al menos 20 escuchas, con el mismo tiempo y abandono que Kaplan-Meier (sin escucharlo en el último año). Las variables son la familia de género (referencia: otros géneros), ser chileno, el logaritmo en base 10 de los oyentes en Last.fm, la valencia y la energía del artista, el logaritmo en base 2 de sus escuchas del primer mes y el año de llegada (por cada 5 años). Se informan las razones de riesgo $e^{eta}$ con intervalos de 95%, el índice de concordancia de Harrell y la prueba global de riesgos proporcionales de Grambsch y Therneau (`cox.zph`). *Regresión logística.* Sobre las sesiones de cinco canciones o más, la variable es si la sesión trae al menos un artista escuchado por primera vez, y los factores son la franja horaria (referencia: tarde), el fin de semana, el logaritmo en base 2 del largo, la valencia y la energía promedio, la lluvia (1 mm o más), la temperatura (por cada 5 °C), la pandemia y la tendencia anual. Se informan las razones de odds con intervalos de Wald, y la validación entrena con todos los años salvo los dos últimos y mide el AUC en esos dos años (por rangos, equivalente a la U de Mann-Whitney).
+
+**Limitaciones.** Son modelos de asociación, no de causa. En Cox, el abandono se define con una regla propia (un año sin escuchar) y los artistas sin ánimo u oyentes quedan fuera. En la logística, las sesiones de un mismo día no son independientes, por lo cual los intervalos son algo optimistas.
 
 :::
 

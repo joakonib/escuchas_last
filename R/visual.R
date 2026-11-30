@@ -5,6 +5,9 @@ pacman::p_load(
   ,htmltools
 )
 
+#### toda cifra que se muestra se redondea con el 0,5 hacia arriba (2,5 -> 3), no al par como redondear()
+redondear <- function(x, digitos = 0) janitor::round_half_up(x, digitos)
+
 # 1. Tema de las tablas ------
 verde_tabla  <- "#2f7d4a"
 rampa_tabla  <- c("#f1f5f1", "#d4e5d8", "#a7cbb0", "#72a982", "#428556", "#27613a")
@@ -61,7 +64,7 @@ tabla <- function(datos, columnas = list(), titulo = NULL, subtitulo = NULL
 col_barra <- function(nombre, maximo, formato = function(x) format(x, big.mark = ".", decimal.mark = ",")
                       ,color = verde_tabla, ...) {
   colDef(name = nombre, align = "left", minWidth = 140, ..., cell = function(valor) {
-    ancho <- if (is.na(valor)) 0 else max(2, round(100 * valor / maximo))
+    ancho <- if (is.na(valor)) 0 else max(2, redondear(100 * valor / maximo))
     div(style = "display:flex;align-items:center;gap:8px"
         ,div(style = "flex:1;background:#eef3ef;border-radius:3px;height:10px",
             div(style = sprintf("width:%s%%;background:%s;height:10px;border-radius:3px", ancho, color)))
@@ -93,6 +96,8 @@ interactivo <- function(p, tooltip = "text") {
   g <- ggplotly(p, tooltip = tooltip, height = alto) %>%
     config(displayModeBar = FALSE, locale = "es", scrollZoom = FALSE, responsive = TRUE) %>%
     layout(
+      #### misma letra que los títulos de la página (Archivo), con gris de texto para ejes y leyendas
+      font = list(family = "Archivo, Arial, sans-serif", color = "#3a3a3a"),
       hoverlabel = list(bgcolor = "#ffffff", bordercolor = "#cfcfcb",
                         font = list(color = "#1f1f1f", size = 12)),
       legend = list(orientation = "h", x = 0, y = 1.08)
@@ -200,5 +205,5 @@ ciro <- function(cual = c("metal", "postpunk", "rapero", "encuestas", "natural",
                   ,poeta = 316, mascaras = 348, telescopio = 395, coro = 370)[[cual]] / 360
   ancho <- if (clase == "ciro-saludo") 96 else 90
   #### ruta completa: los qmd están en reportes_qmd/ y Quarto busca las imágenes desde ahí
-  htmltools::tags$img(src = normalizePath(archivo, winslash = "/"), alt = alt, class = clase, width = ancho, height = round(ancho / proporcion))
+  htmltools::tags$img(src = normalizePath(archivo, winslash = "/"), alt = alt, class = clase, width = ancho, height = redondear(ancho / proporcion))
 }

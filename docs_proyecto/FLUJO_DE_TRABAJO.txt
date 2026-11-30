@@ -51,6 +51,11 @@ docs_proyecto/. _quarto.yml hace que el código de los qmd corra desde la raíz.
   04.1 scripts/04.1.descargar_audio.R ReccoBeats -> data/audio.parquet
                                         (valencia y energía del audio de las
                                         canciones de mis playlists; incremental)
+  04.2 scripts/04.2.descargar_lanzamientos.R MusicBrainz -> data/lanzamientos.parquet
+                                        (año del primer lanzamiento de cada disco
+                                        con 3 escuchas o más; 1 consulta por
+                                        segundo; incremental, de más a menos
+                                        escuchado)
 
   CONTROLES (quedan en el log, no detienen el flujo)
   05  scripts/05.chequear_letras.R      cobertura, duplicadas y vacías
@@ -223,6 +228,14 @@ FASE 1. Descargas
         por similitud coseno (temas guiados). Para cambiar una idea basta con
         editar el CSV: se recalcula entera en cada corrida.
   1.4 Clima de Santiago (scripts/04.descargar_clima.R, Open-Meteo). Incremental.
+  1.5 Años de lanzamiento (scripts/04.2.descargar_lanzamientos.R, MusicBrainz).
+      - Con mbid del disco: release -> release-group, fecha del primer
+        lanzamiento (no la de una reedición). Sin mbid: búsqueda por artista y
+        título limpio (sin "Deluxe", "Remastered"), con coincidencia exacta.
+      - Una consulta por segundo (regla de MusicBrainz) y User-Agent genérico.
+        La primera vez toma ~2 horas (4.600 discos); después, solo los nuevos.
+      - Edad: la fecha de nacimiento está en .Renviron (FECHA_NACIMIENTO, fuera
+        de git). El reporte solo muestra etapas de vida, nunca edades ni fechas.
 
 FASE 2. Análisis antes del render (el flujo se pausa hasta que termine)
   2.1 Chequeo de letras (scripts/05.chequear_letras.R): filas, % encontradas,
@@ -357,6 +370,10 @@ PENDIENTES / PRÓXIMOS PASOS
     Bandcamp bloquean las consultas por script (la página de cada banda en
     Bandcamp sí responde): buscar desde el navegador.
 
+  - Próxima tanda de análisis (propuestos el 30-11-2026): estallido social
+    18-O como experimento natural (series de tiempo interrumpidas, con la
+    idea ancla de protesta), ciclo de vida de un disco (curvas de
+    decaimiento), beeswarm de artistas según sus oyentes y slope chart.
 
 HISTORIAL DE CAMBIOS DEL FLUJO
 ------------------------------
@@ -548,3 +565,21 @@ HISTORIAL DE CAMBIOS DEL FLUJO
               de escucha (modelo oculto de Markov con depmixS4, que se usa sin
               adjuntar porque trae MASS y tapa dplyr::select). Los conciertos
               (Setlist.fm) se descartaron: habría que cargarlos a mano.
+              Rediseño visual: Archivo condensada en títulos, cifras, tablas y
+              gráficos, y Source Serif 4 en el texto; franja de cifras sin
+              tarjetas, "En corto" como bajada y mapa como índice. Paleta
+              categórica validada (dataviz): verde, morado, rosado y ocre, más
+              gris para "el resto"; sin azul. Gráficos: fuera la tabla repetida
+              de popularidad y la de diversidad; tendencia muestra el perfil de
+              los 12 meses; nuevos ridgeline de horas por año, bump chart del
+              ranking y streamgraph de géneros (el mapa de calor queda plegado).
+              Cifras visibles con janitor::round_half_up (redondear() en
+              R/visual.R). Nueva sección de etapas de vida (fecha en .Renviron,
+              solo nombres de etapa) y paso 04.2 de años de lanzamiento.
+              Modelos multivariados: Cox (qué hace que un artista se quede) y
+              regresión logística sobre las sesiones (qué empuja a explorar),
+              validada en los dos últimos años con AUC. Mensual: nueva sección
+              "Frente a los dos meses anteriores" (cifras lado a lado, artistas
+              nuevos que se quedaron y obsesiones del mes con Kleinberg, que pasa
+              a R/rafagas.R); "Subidas y bajadas" compara con 2 meses en vez de
+              3; el mensual usa R/estilo_graficos.R en vez de su paleta propia.

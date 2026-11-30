@@ -1,36 +1,80 @@
-/* Estilos del reporte 07.analisis_escuchas.qmd */
+/* Estilos compartidos por los reportes (reportes_qmd/*.qmd)
+   Tipografía: Archivo condensada para títulos, cifras, tablas y gráficos (afiche de tocata);
+   Source Serif 4 para el texto corrido, que es largo y de ensayo. */
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap");
+
+:root {
+  --papel: #fbfbf9;
+  --tinta: #1c1c1a;
+  --tinta-2: #52514e;
+  --gris-texto: #6b6b67;
+  --linea: #dcdbd6;
+  --verde: #2f7d4a;
+  --verde-texto: #27613a;
+  --sans: "Archivo", "Arial Narrow", Arial, sans-serif;
+  --serif: "Source Serif 4", Georgia, serif;
+}
 
 body {
-  background: #fcfcfb;
-  color: #0b0b0b;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  line-height: 1.62;
+}
+/* largo de línea cómodo para el texto corrido */
+main p, main li { max-width: 72ch; }
+
+h1, h2, h3, h4, h5,
+.title, .subtitle,
+.tabla, .reactable, .tabla-titulo, .tabla-subtitulo, .tabla-ayuda,
+.nav-reportes, .volver, .tiles, .mapa, .hero, .callout-title-container,
+.panel-tabset .nav-link, #TOC, .sidebar, .galeria-item, .eras-grid, .saltar {
+  font-family: var(--sans);
 }
 
-h2 {
-  margin-top: 2.5rem;
-  padding-bottom: 0.3rem;
-  border-bottom: 2px solid #3a3a3a;
+h1.title {
+  font-stretch: 75%;
+  font-weight: 800;
+  font-size: 2.6rem;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
 }
+h2 {
+  margin-top: 3.2rem;
+  font-stretch: 75%;
+  font-weight: 800;
+  font-size: 2.1rem;
+  line-height: 1.05;
+  letter-spacing: -0.005em;
+  color: var(--tinta);
+  border-bottom: none;
+}
+h3, h4 { font-stretch: 85%; font-weight: 700; }
 
 .tiles {
   display: grid;
   /* 3 por fila: las 6 cifras quedan en dos filas parejas (en el celular, 2 por fila) */
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  column-gap: 24px;
+  row-gap: 0;
   margin: 1.5rem 0 2rem;
+  border-bottom: 1px solid var(--linea);
 }
 
+/* Ficha técnica: las cifras clave en una franja, separadas por líneas finas (sin tarjetas) */
 .tile {
-  background: #ffffff;
-  border: 1px solid #ecebe7;
-  border-radius: 10px;
-  padding: 14px 16px;
+  padding: 12px 16px 12px 0;
+  border-top: 1px solid var(--linea);
 }
 
 .tile-valor {
-  font-size: 1.7rem;
-  font-weight: 700;
-  line-height: 1.1;
-  color: #0b0b0b;
+  font-size: 1.9rem;
+  font-stretch: 80%;
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
 }
 
 .tile-etiqueta {
@@ -181,9 +225,10 @@ div.callout-note.callout,
   padding: 22px 26px;
 }
 .hero-texto .hero-titulo {
-  font-size: 2rem;
+  font-size: 2.6rem;
+  font-stretch: 75%;
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.02;
 }
 .hero-texto .hero-sub {
   font-size: 1.05rem;
@@ -219,16 +264,9 @@ img.ciro-saludo {
   margin: 0;
 }
 .tile-icono {
-  font-size: 1.5rem;
+  font-size: 1.1rem;
   line-height: 1;
-  margin-bottom: 6px;
-}
-.tile {
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-.tile:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.07);
+  margin-bottom: 4px;
 }
 .galeria-item img {
   transition: transform 0.2s ease;
@@ -544,19 +582,19 @@ html { scroll-padding-bottom: 80px; }
   touch-action: pan-y;
 }
 @media (max-width: 768px) {
-  body { font-size: 15px; }
-  h1.title { font-size: 1.7rem; }
-  h2 { font-size: 1.35rem; margin-top: 1.8rem; }
+  body { font-size: 16px; }
+  h1.title { font-size: 2rem; }
+  h2 { font-size: 1.6rem; margin-top: 2.2rem; }
 
   .hero-mosaico { grid-template-columns: repeat(4, 1fr); }
   .hero-mosaico > :nth-child(n+9) { display: none; }
   .hero-texto { padding: 14px 16px; }
-  .hero-texto .hero-titulo { font-size: 1.35rem; }
+  .hero-texto .hero-titulo { font-size: 1.7rem; }
   .hero-texto .hero-sub { font-size: 0.85rem; }
 
-  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .tile { padding: 10px 12px; }
-  .tile-valor { font-size: 1.3rem; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+  .tile { padding: 10px 8px 10px 0; }
+  .tile-valor { font-size: 1.5rem; }
 
   .podio { grid-template-columns: 1fr; }
   .podio-card img, .podio-card .galeria-vacia { width: 60%; }
@@ -703,36 +741,38 @@ img { max-width: 100%; height: auto; }
 .ver-mas.callout { border-left-color: #2f7d4a; }
 .ver-mas .callout-title-container { color: #27613a; font-weight: 600; }
 
-/* "En corto": la idea principal de cada sección, en una línea */
+/* "En corto": bajada de cada sección, como el standfirst de una revista */
 .en-corto {
-  border-left: 4px solid #2f7d4a;
-  background: #f1f5f1;
-  padding: 10px 14px;
-  margin: 4px 0 16px;
-  border-radius: 0 8px 8px 0;
-  color: #1f1f1f;
+  font-family: var(--serif);
+  font-size: 1.22rem;
+  line-height: 1.45;
+  color: var(--tinta);
+  border-left: 3px solid var(--verde);
+  padding: 2px 0 2px 16px;
+  margin: 0.4rem 0 1.4rem;
+  max-width: 62ch;
 }
+.en-corto p { margin: 0; }
 
-/* Mapa del reporte: una tarjeta por sección con su idea principal */
+/* Mapa del reporte: índice en dos columnas, como las notas de una carátula (sin tarjetas) */
 .mapa {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 10px;
-  margin: 8px 0 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+  margin: 10px 0 28px;
+  border-bottom: 1px solid var(--linea);
 }
 .mapa a {
   display: block;
-  border: 1px solid #d9d8d3;
-  border-radius: 10px;
-  padding: 10px 12px;
+  padding: 11px 0 12px;
+  border-top: 1px solid var(--linea);
   text-decoration: none;
-  color: #1f1f1f;
-  background: #fcfcfb;
+  color: var(--tinta);
 }
-.mapa a:hover { border-color: #2f7d4a; }
-.mapa a:focus-visible { outline: 2px solid #2f7d4a; outline-offset: 2px; }
-.mapa .mapa-titulo { font-weight: 700; color: #27613a; display: block; margin-bottom: 2px; }
-.mapa .mapa-texto { font-size: 0.9rem; color: #52514e; line-height: 1.35; }
+.mapa a:hover .mapa-titulo { text-decoration: underline; text-underline-offset: 3px; }
+.mapa a:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+.mapa .mapa-titulo { font-family: var(--sans); font-stretch: 85%; font-weight: 700; font-size: 1.05rem; color: var(--verde-texto); display: block; margin-bottom: 2px; }
+.mapa .mapa-texto { font-family: var(--serif); font-size: 0.95rem; color: var(--tinta-2); line-height: 1.4; }
 @media (max-width: 640px) {
   .mapa { grid-template-columns: 1fr; }
 }

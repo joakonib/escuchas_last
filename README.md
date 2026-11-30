@@ -60,6 +60,7 @@ No se suben a GitHub (`.gitignore`): `data/`, `reportes/`, `input/`, `.Renviron`
 | `03.descargar_letras.R` | Baja de LRCLIB las letras de las canciones con 2 escuchas o más (`MIN_ESCUCHAS`). Incremental, guarda cada 100 canciones; con una segunda pasada de títulos limpios y una tercera de búsqueda libre en LRCLIB y en lyrics.ovh. |
 | `03.1.sumar_letras_web.R` | Suma las letras buscadas en la web (`data/letras_web.json`) donde LRCLIB no tiene, sin pisar ninguna. |
 | `03.3.marcar_instrumentales.R` | Marca como instrumentales solo las canciones que Joaquín marcó "Sí" en `input/letras_por_revisar.xlsx` (lista de las que siguen sin letra). |
+| `04.2.descargar_lanzamientos.R` | Baja de MusicBrainz el año del primer lanzamiento de cada disco con 3 escuchas o más (una consulta por segundo). Incremental. |
 | `04.1.descargar_audio.R` | Baja de ReccoBeats la valencia, la energía y otras medidas del audio de las canciones de mis playlists de Spotify (únicas con identificador). Incremental. |
 | `03.2.embeddings_letras.py` | Único paso en Python (entorno `.venv`): convierte cada letra en un vector de significado multilingüe (`paraphrase-multilingual-MiniLM-L12-v2`). Incremental. El resto del modelo de temas (UMAP, k-means, c-TF-IDF) está en `R/temas_semanticos.R`. |
 | `04.descargar_clima.R` | Baja de Open-Meteo el clima diario de Santiago. Incremental. |
@@ -80,13 +81,15 @@ Si una consulta falla por la red, la canción o el artista no se registra y se r
 | `R/modelos_estables.R` | LDA congelado para temas y playlists: lo nuevo se clasifica sin mover los temas. |
 | `R/acm.R` | Análisis de correspondencias múltiples de los artistas. |
 | `R/imagenes.R` | Fotos y portadas desde Deezer. |
-| `R/visual.R` | Tablas, gráficos interactivos y navegación entre páginas. |
+| `R/visual.R` | Tablas, gráficos interactivos, navegación entre páginas y `redondear()` (cifras con el 0,5 hacia arriba). |
+| `R/estilo_graficos.R` | Paleta, tema de los gráficos y formatos de cifras, compartidos por los reportes. |
+| `R/rafagas.R` | Ráfagas de Kleinberg (temporadas de obsesión), para el reporte general y el mensual. |
 
 ## Qué hay en los reportes
 
-**General:** parte con un mapa de una tarjeta por sección y, bajo cada título, su idea principal ("En corto"); la teoría y el laboratorio quedan plegados a un clic. Contiene perfil musical, transiciones entre géneros, popularidad y huella en Last.fm, línea de tiempo (con tendencia, estaciones y pronóstico), ritmo (franjas, sesiones, aperturas y cierres, discos o canciones, y qué tan predecibles son mis sesiones), artistas y discos, exploración y omnivorismo (con descubrimientos a igual esfuerzo), genealogía de descubrimientos, momentos (estaciones y pandemia), ánimo musical (con mis modos de escucha, según un modelo oculto de Markov), clima, eras musicales, laboratorio (mapa de artistas con artist2vec, playlists ocultas, supervivencia y clasificación), letras (idioma, palabras, temas, y letra frente a sonido), lectura psicológica, obsesiones (con temporadas de obsesión detectadas como ráfagas), flechazos, reencuentros, hitos y explorador de artistas.
+**General:** parte con un mapa de una tarjeta por sección y, bajo cada título, su idea principal ("En corto"); la teoría y el laboratorio quedan plegados a un clic. Contiene perfil musical, transiciones entre géneros, popularidad y huella en Last.fm, línea de tiempo (con tendencia, estaciones y pronóstico), ritmo (franjas, sesiones, aperturas y cierres, discos o canciones, y qué tan predecibles son mis sesiones), artistas y discos, exploración y omnivorismo (con descubrimientos a igual esfuerzo), genealogía de descubrimientos, momentos (estaciones y pandemia), ánimo musical (con mis modos de escucha, según un modelo oculto de Markov), clima, eras musicales, etapas de mi vida (las eras por etapa, si se me cierra el gusto, la edad de la música y el pico de reminiscencia, sin mostrar mi edad), laboratorio (mapa de artistas con artist2vec, playlists ocultas, supervivencia y clasificación), letras (idioma, palabras, temas, y letra frente a sonido), lectura psicológica, obsesiones (con temporadas de obsesión detectadas como ráfagas), flechazos, reencuentros, hitos y explorador de artistas.
 
-**Mensual:** lo mejor del mes, artistas, discos, canciones y descubrimientos, géneros y países, ritmo, día a día y una comparación del mes con toda mi historia.
+**Mensual:** lo mejor del mes, la comparación con los dos meses anteriores (cifras lado a lado, descubrimientos que se quedaron y obsesiones del mes), artistas, discos, canciones y descubrimientos, géneros y países, ritmo, día a día y una comparación del mes con toda mi historia.
 
 ## Uso
 

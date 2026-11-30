@@ -302,7 +302,7 @@ mtld_anio <- por_escucha(select(filter(letras, !is.na(mtld)), artista, cancion, 
   summarise(mtld = mean(mtld), n = n(), .groups = "drop") %>%
   filter(n >= 500)
 
-p <- ggplot(mtld_anio, aes(anio, mtld, text = paste0("<b>", anio, "</b><br>MTLD: ", round(mtld)))) +
+p <- ggplot(mtld_anio, aes(anio, mtld, text = paste0("<b>", anio, "</b><br>MTLD: ", redondear(mtld)))) +
   geom_line(color = verde, linewidth = 1.1) +
   geom_point(color = verde, size = 2.4) +
   scale_x_continuous(breaks = mtld_anio$anio, labels = anio_corto) +
@@ -320,7 +320,7 @@ ricos <- slice_max(mtld_artista, mtld, n = 6)
 simples <- slice_min(mtld_artista, mtld, n = 6)
 
 tabla(bind_rows(mutate(ricos, grupo = "Vocabulario más amplio"), mutate(simples, grupo = "Más repetitivo")) %>%
-        transmute(grupo, artista, mtld = round(mtld), letras)
+        transmute(grupo, artista, mtld = redondear(mtld), letras)
       ,titulo = "Los extremos del vocabulario"
       ,subtitulo = "MTLD mediano de cada artista, entre los que tienen al menos 5 letras y 200 escuchas"
       ,columnas = list(
@@ -332,7 +332,7 @@ tabla(bind_rows(mutate(ricos, grupo = "Vocabulario más amplio"), mutate(simples
 ```
 
 ::: {.callout-note appearance="simple" icon="false"}
-**¿Qué me dice?** `r if (exists("mtld_anio")) paste0("El vocabulario de lo que escucho se fue achicando, ya que el MTLD promedio pasa de ", round(first(mtld_anio$mtld)), " en ", first(mtld_anio$anio), " a ", round(last(mtld_anio$mtld)), " en ", last(mtld_anio$anio), ", con el punto más bajo en ", mtld_anio$anio[which.min(mtld_anio$mtld)], " (", round(min(mtld_anio$mtld)), "). Esto indica que con los años elijo letras más simples y repetidas, lo cual coincide con el aumento de los coros que se ve en la pestaña siguiente. En los extremos, el vocabulario más amplio corresponde a ", y_lista(head(ricos$artista, 3)), ", con el rap como protagonista, mientras que el más repetitivo es el de ", y_lista(head(simples$artista, 3)), ", lo cual da cuenta de que en estos artistas pesa más la insistencia de una frase que la cantidad de palabras.") else "—"`
+**¿Qué me dice?** `r if (exists("mtld_anio")) paste0("El vocabulario de lo que escucho se fue achicando, ya que el MTLD promedio pasa de ", redondear(first(mtld_anio$mtld)), " en ", first(mtld_anio$anio), " a ", redondear(last(mtld_anio$mtld)), " en ", last(mtld_anio$anio), ", con el punto más bajo en ", mtld_anio$anio[which.min(mtld_anio$mtld)], " (", redondear(min(mtld_anio$mtld)), "). Esto indica que con los años elijo letras más simples y repetidas, lo cual coincide con el aumento de los coros que se ve en la pestaña siguiente. En los extremos, el vocabulario más amplio corresponde a ", y_lista(head(ricos$artista, 3)), ", con el rap como protagonista, mientras que el más repetitivo es el de ", y_lista(head(simples$artista, 3)), ", lo cual da cuenta de que en estos artistas pesa más la insistencia de una frase que la cantidad de palabras.") else "—"`
 :::
 
 #### 🔁 Versos y coros
