@@ -11,7 +11,9 @@ efectivo, o al revés, hay que corregirlo.
 WORKFLOW COMPLETO (MAPA RÁPIDO)
 -------------------------------
 Los archivos están numerados en el orden en que corren. Se ejecuta desde la
-raíz del proyecto.
+raíz del proyecto. Los reportes (.qmd) están en reportes_qmd/ y los documentos
+del proyecto (este archivo, ESTILO.md, FUENTES.md y la guía de herramientas) en
+docs_proyecto/. _quarto.yml hace que el código de los qmd corra desde la raíz.
 
   ANTES   Candado data/flujo.lock (impide dos flujos a la vez) y respaldo de
           data/escuchas.parquet en data/respaldo/.
@@ -59,17 +61,17 @@ raíz del proyecto.
       data/respaldo/analisis_ok para continuar.
 
   REPORTES (si uno falla, no se publica nada)
-  07  07.analisis_escuchas.qmd          -> analisis_escuchas.html
+  07  reportes_qmd/07.analisis_escuchas.qmd -> analisis_escuchas.html
                                            data/resultados.rds, data/modelos.rds
                                            y data/eras.parquet
-  11  11.letras.qmd                     -> letras.html (análisis a fondo de las
+  11  reportes_qmd/11.letras.qmd        -> letras.html (análisis a fondo de las
                                            letras; va después del 07 porque usa
                                            data/eras.parquet)
-  08  scripts/08.generar_reporte_mensual.R + 08.reporte_mensual.qmd
+  08  scripts/08.generar_reporte_mensual.R + reportes_qmd/08.reporte_mensual.qmd
                                         -> reporte_mensual.html
                                            reportes/reporte_AAAA-MM.html
-  09  09.metodologia.qmd                -> metodologia.html
-  10  10.flujo_de_trabajo.qmd           -> flujo.html (este flujo, explicado)
+  09  reportes_qmd/09.metodologia.qmd    -> metodologia.html
+  10  reportes_qmd/10.flujo_de_trabajo.qmd -> flujo.html (este flujo, explicado)
 
   PUBLICACIÓN
       Copiar los cinco HTML a docs/, limpiar temporales, commit, pull y push.
@@ -129,7 +131,7 @@ Reglas generales
   - Avisos de avance SIEMPRE: en qué paso del flujo va, la hora de cada paso
     y la hora estimada de término, recalculada a medida que avanza
     (terminal y app de Claude; notificaciones activadas en la configuración).
-  - Base de herramientas: GUIA_HERRAMIENTAS.html (raíz, solo local, fuera de
+  - Base de herramientas: docs_proyecto/GUIA_HERRAMIENTAS.html (solo local, fuera de
     git porque describe el negocio Blikk y el repo es público). De ahí salen
     las herramientas del flujo de render: /dataviz (gráficos: forma, paleta
     validada, marcas, accesibilidad), /code-review y /simplify (código),
@@ -245,12 +247,13 @@ FASE 2. Análisis antes del render (el flujo se pausa hasta que termine)
       sigue igual.
 
 FASE 3. Reportes
-  3.1 quarto render 07.analisis_escuchas.qmd
-  3.1b quarto render 11.letras.qmd (después del general: usa data/eras.parquet).
+  3.1 quarto render reportes_qmd/07.analisis_escuchas.qmd
+  3.1b quarto render reportes_qmd/11.letras.qmd (después del general: usa data/eras.parquet).
   3.2 Rscript scripts/08.generar_reporte_mensual.R <AAAA-MM>
       (mes en curso si el anterior tiene pocos datos).
-  3.3 quarto render 09.metodologia.qmd y 10.flujo_de_trabajo.qmd
-  3.4 Copiar los cinco HTML a docs/.
+  3.3 quarto render reportes_qmd/09.metodologia.qmd y
+      reportes_qmd/10.flujo_de_trabajo.qmd
+  3.4 Copiar los cinco HTML de reportes_qmd/ a docs/ y borrarlos de ahí.
   3.5 Revisión WCAG 2.2 AA en las dos versiones: computador (~1280 px) y
       celular (marco de 380 px dentro de una página, porque Chrome sin ventana
       no baja de ~500 px). Contraste, alt de imágenes, sin deslizar de lado,
@@ -263,9 +266,9 @@ FASE 4. Publicación
       e ignorados) y borrar los innecesarios. Criterio: se queda lo que usa el
       flujo o se publica; se borran temporales y restos (.Rhistory, *_files/,
       archivos de prueba). Nunca borrar data/, reportes/, input/, .Renviron
-      ni GUIA_HERRAMIENTAS.html. Ante la duda, preguntar antes de borrar.
-  4.1 git add de lo versionado (docs, R, assets, scripts, qmd, README,
-      FUENTES, este archivo). Nunca data/, input/ ni .Renviron.
+      ni docs_proyecto/GUIA_HERRAMIENTAS.html. Ante la duda, preguntar antes de borrar.
+  4.1 git add de lo versionado (docs, R, assets, scripts, reportes_qmd,
+      docs_proyecto, _quarto.yml, README). Nunca data/, input/ ni .Renviron.
   4.2 Commit con mensaje descriptivo, pull --rebase y push (4 reintentos).
   4.3 Apagar el PC SOLO con la confirmación expresa de Joaquín en ese momento:
       shutdown /s /t 120 (cancelar: shutdown /a). Nunca usar --apagar sin ella.
@@ -520,3 +523,9 @@ HISTORIAL DE CAMBIOS DEL FLUJO
               instrumentales (confirmado por Joaquín). Genius, revisado desde el
               navegador: 19 de las más escuchadas sin letra son instrumentales;
               quedan anotadas en el Excel para que Joaquín las confirme.
+  30-11-2026  Raíz ordenada: los .qmd pasan a reportes_qmd/ y FLUJO_DE_TRABAJO.txt,
+              ESTILO.md, FUENTES.md y GUIA_HERRAMIENTAS.html a docs_proyecto/.
+              _quarto.yml (execute-dir: project) hace que el código corra desde la
+              raíz; ciro() y la galería usan la ruta completa de cada imagen para
+              que Quarto la encuentre desde reportes_qmd/. Los renders dejan los
+              HTML en reportes_qmd/ y de ahí se copian a docs/.

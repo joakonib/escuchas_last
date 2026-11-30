@@ -12,9 +12,9 @@ format:
     toc-depth: 2
     embed-resources: true
     html-math-method: katex
-    css: assets/estilo.css
-    include-before-body: assets/saltar.html
-    include-after-body: assets/redibujar.html
+    css: ../assets/estilo.css
+    include-before-body: ../assets/saltar.html
+    include-after-body: ../assets/redibujar.html
 execute:
   echo: false
   warning: false
@@ -49,10 +49,10 @@ tagList(navegacion("metodologia"), linea_generacion(), boton_volver())
 ```
 
 ::: {.bienvenida .con-ciro}
-<img src="assets/ciro/ciro_encuestas.webp" alt="Ciro, mi gato gris y blanco, con chaleco verde, lápiz y una tablilla que dice «Ciro encuestas»" class="ciro-saludo" width="96" height="126">
+<img src="../assets/ciro/ciro_encuestas.webp" alt="Ciro, mi gato gris y blanco, con chaleco verde, lápiz y una tablilla que dice «Ciro encuestas»" class="ciro-saludo" width="96" height="126">
 
 ::: {}
-👋 Esta página explica cómo se construyeron el [reporte general](analisis_escuchas.html) y el [reporte mensual](reporte_mensual.html), considerando de dónde salen los datos, cómo se limpian y qué hace cada técnica. Para ello, cada técnica tiene una explicación en simple, pensada para cualquier lector, y otra en detalle, con fórmulas, supuestos y limitaciones. Todo el código está en [GitHub](https://github.com/joakonib/escuchas_last) y las referencias, en [FUENTES.md](https://github.com/joakonib/escuchas_last/blob/main/FUENTES.md).
+👋 Esta página explica cómo se construyeron el [reporte general](analisis_escuchas.html) y el [reporte mensual](reporte_mensual.html), considerando de dónde salen los datos, cómo se limpian y qué hace cada técnica. Para ello, cada técnica tiene una explicación en simple, pensada para cualquier lector, y otra en detalle, con fórmulas, supuestos y limitaciones. Todo el código está en [GitHub](https://github.com/joakonib/escuchas_last) y las referencias, en [FUENTES.md](https://github.com/joakonib/escuchas_last/blob/main/docs_proyecto/FUENTES.md).
 :::
 :::
 

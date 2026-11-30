@@ -16,9 +16,9 @@ format:
     fig-width: 8
     fig-height: 4.5
     fig-dpi: 144
-    css: assets/estilo.css
-    include-before-body: assets/saltar.html
-    include-after-body: assets/redibujar.html
+    css: ../assets/estilo.css
+    include-before-body: ../assets/saltar.html
+    include-after-body: ../assets/redibujar.html
 execute:
   warning: false
   message: false

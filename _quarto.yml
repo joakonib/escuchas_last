@@ -1,0 +1,4 @@
+# Los reportes viven en reportes_qmd/, pero el código corre desde la raíz del
+# proyecto: data/, R/ y assets/ se leen con rutas relativas a la raíz.
+project:
+  execute-dir: project

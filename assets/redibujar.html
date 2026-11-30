@@ -1,10 +1,27 @@
 <script>
 // Los gráficos plotly dentro de pestañas ocultas se dibujan con ancho cero.
-// Al abrir una pestaña se dispara un "resize" para que se redibujen a su tamaño real.
-document.addEventListener("shown.bs.tab", function () {
-  window.dispatchEvent(new Event("resize"));
+// Al abrir una pestaña o un plegable ("Ver más", "La teoría detrás") se dispara un "resize" para que se redibujen a su tamaño real.
+["shown.bs.tab", "shown.bs.collapse"].forEach(function (evento) {
+  document.addEventListener(evento, function () {
+    window.dispatchEvent(new Event("resize"));
+  });
 });
+// Los <details> nativos avisan con "toggle", que no sube por el documento
+document.addEventListener("toggle", function (e) {
+  if (e.target.open) window.dispatchEvent(new Event("resize"));
+}, true);
 window.addEventListener("load", function () {
   setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 300);
+});
+// Los encabezados plegables de Quarto son <div>: se vuelven botones accesibles con teclado
+// (foco con Tab, se abren con Enter o Espacio), como pide WCAG 2.2 (2.1.1 Teclado)
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll('.callout-header[data-bs-toggle="collapse"]').forEach(function (h) {
+    h.setAttribute("role", "button");
+    h.setAttribute("tabindex", "0");
+    h.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); h.click(); }
+    });
+  });
 });
 </script>

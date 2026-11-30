@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Flujo B de FLUJO_DE_TRABAJO.txt: corrida completa con revisión antes de publicar.
+# Flujo B de docs_proyecto/FLUJO_DE_TRABAJO.txt: corrida completa con revisión antes de publicar.
 # Descarga (opcionalmente desde cero), chequea las letras, se pausa para el análisis
 # de los datos y los textos, renderiza, publica (commit, pull, push) y, si se pide,
 # apaga el PC. Todo queda con hora en data/logs/noche.log.
@@ -121,7 +121,7 @@ reintentar 4 "Audio" "$R" scripts/04.1.descargar_audio.R
 "$R" scripts/05.chequear_letras.R >> "$LOG" 2>&1
 log "Chequeo de letras registrado arriba"
 "$R" scripts/06.chequear_estilo.R >> "$LOG" 2>&1
-log "Chequeo de estilo de los textos registrado arriba (ver ESTILO.md)"
+log "Chequeo de estilo de los textos registrado arriba (ver docs_proyecto/ESTILO.md)"
 
 # 3. Pausa para el análisis de los datos y la actualización de los textos.
 # Quien revisa crea data/respaldo/analisis_ok al terminar; si no aparece en 60 min, se sigue igual.
@@ -133,28 +133,28 @@ rm -f "$S/esperando_analisis"
 
 # 4. Reportes: si alguno falla, no se publica
 ok=1
-reintentar 2 "Render reporte general" "$Q" render 07.analisis_escuchas.qmd || ok=0
+reintentar 2 "Render reporte general" "$Q" render reportes_qmd/07.analisis_escuchas.qmd || ok=0
 # El de letras va después del general: usa data/eras.parquet, que guarda el general
-reintentar 2 "Render letras" "$Q" render 11.letras.qmd || ok=0
+reintentar 2 "Render letras" "$Q" render reportes_qmd/11.letras.qmd || ok=0
 reintentar 2 "Render reporte mensual ($MES)" "$R" scripts/08.generar_reporte_mensual.R "$MES" || ok=0
-reintentar 2 "Render metodología" "$Q" render 09.metodologia.qmd || ok=0
-reintentar 2 "Render flujo de trabajo" "$Q" render 10.flujo_de_trabajo.qmd || ok=0
+reintentar 2 "Render metodología" "$Q" render reportes_qmd/09.metodologia.qmd || ok=0
+reintentar 2 "Render flujo de trabajo" "$Q" render reportes_qmd/10.flujo_de_trabajo.qmd || ok=0
 if [ "$ok" = 0 ]; then
   log "==== Un render falló: NO se publica. Revisar el log. ===="
   apagar
   exit 1
 fi
-cp analisis_escuchas.html letras.html reporte_mensual.html metodologia.html flujo.html docs/ && log "Reportes copiados a docs/"
+(cd reportes_qmd && cp analisis_escuchas.html letras.html reporte_mensual.html metodologia.html flujo.html ../docs/) && log "Reportes copiados a docs/"
 
 # 5. Limpieza (paso 4.0 del flujo) y publicación
-rm -rf .Rhistory ./*_files ./*.knit.md ./*.rmarkdown
-#### los HTML de la raíz ya están en docs/: se borran para no duplicarlos
-rm -f analisis_escuchas.html letras.html reporte_mensual.html metodologia.html flujo.html
+rm -rf .Rhistory reportes_qmd/*_files reportes_qmd/*.knit.md reportes_qmd/*.rmarkdown
+#### los HTML de reportes_qmd/ ya están en docs/: se borran para no duplicarlos
+(cd reportes_qmd && rm -f analisis_escuchas.html letras.html reporte_mensual.html metodologia.html flujo.html)
 log "Limpieza de temporales hecha"
 #### Solo los reportes y lo que se revisa en la pausa (textos, diccionarios de R/, Ciros).
 #### Nada de scripts/: si alguien los edita mientras el flujo corre, ese cambio va en su
 #### propio commit (el 22-11-2026 un arreglo a medio hacer se subió con este mensaje).
-git add docs assets ./*.qmd R FLUJO_DE_TRABAJO.txt FUENTES.md README.md ESTILO.md >> "$LOG" 2>&1
+git add docs assets reportes_qmd R docs_proyecto _quarto.yml README.md >> "$LOG" 2>&1
 pendientes=$(git status --short scripts | wc -l)
 [ "$pendientes" -gt 0 ] && log "Quedan $pendientes cambios en scripts/ sin subir (van en su propio commit)"
 git commit -q -m "change: actualización completa de los reportes ($(date +%d-%m-%Y))" >> "$LOG" 2>&1

@@ -28,29 +28,26 @@ Open-Meteo ──► scripts/04.descargar_clima.R ────► data/clima.par
 Deezer API ──► R/imagenes.R ────────────────────► data/imagenes/
                                                         │
                                                         ▼
-07.analisis_escuchas.qmd ──────────────────────► analisis_escuchas.html ──► docs/
-08.generar_reporte_mensual.R + 08.reporte_mensual.qmd ► reporte_mensual.html ──► docs/
-09.metodologia.qmd ────────────────────────────► metodologia.html ──► docs/
-10.flujo_de_trabajo.qmd ───────────────────────► flujo.html ──► docs/
+reportes_qmd/07.analisis_escuchas.qmd ─────────► analisis_escuchas.html ──► docs/
+reportes_qmd/11.letras.qmd ────────────────────► letras.html ──► docs/
+08.generar_reporte_mensual.R + reportes_qmd/08.reporte_mensual.qmd ► reporte_mensual.html ──► docs/
+reportes_qmd/09.metodologia.qmd ───────────────► metodologia.html ──► docs/
+reportes_qmd/10.flujo_de_trabajo.qmd ──────────► flujo.html ──► docs/
 ```
 
 ## Estructura
 
 | Carpeta / archivo | Qué contiene |
 |---|---|
-| `07.analisis_escuchas.qmd` | Reporte general. También guarda los resultados clave en `data/resultados.rds`. |
-| `08.reporte_mensual.qmd` | Reporte de un mes (parámetro `mes`, AAAA-MM). |
-| `09.metodologia.qmd` | Recorrido de los datos, procesamiento y cada técnica utilizada. |
+| `reportes_qmd/` | Los reportes: `07.analisis_escuchas.qmd` (general; guarda los resultados clave en `data/resultados.rds`), `11.letras.qmd` (letras a fondo), `08.reporte_mensual.qmd` (un mes, parámetro `mes` AAAA-MM), `09.metodologia.qmd` y `10.flujo_de_trabajo.qmd`. El código corre desde la raíz (`_quarto.yml`). |
 | `actualizar.bat` | Flujo mensual automático: descarga, reportes y publicación. |
 | `scripts/` | Scripts numerados y `flujo_nocturno.sh`, la corrida completa con revisión de textos. |
 | `R/` | Funciones de apoyo (detalle más abajo). |
 | `assets/` | `estilo.css`, `redibujar.html` (gráficos dentro de pestañas) e ilustraciones de Ciro, la mascota. |
 | `docs/` | Lo que se publica en GitHub Pages. |
-| `FLUJO_DE_TRABAJO.txt` | Paso a paso de los dos flujos, criterios de diseño y de análisis, e historial de cambios. |
-| `FUENTES.md` | Maestro de fuentes: APIs, papers y decisiones propias. |
-| `ESTILO.md` | Cómo se escriben los textos y el código del proyecto. |
+| `docs_proyecto/` | Documentos del proyecto: `FLUJO_DE_TRABAJO.txt` (paso a paso de los dos flujos, criterios de diseño y de análisis, e historial de cambios), `FUENTES.md` (maestro de fuentes: APIs, papers y decisiones propias) y `ESTILO.md` (cómo se escriben los textos y el código). |
 
-No se suben a GitHub (`.gitignore`): `data/`, `reportes/`, `input/`, `.Renviron` (credenciales) y los HTML de la raíz.
+No se suben a GitHub (`.gitignore`): `data/`, `reportes/`, `input/`, `.Renviron` (credenciales) y los HTML que quedan en `reportes_qmd/` al renderizar (se publican desde `docs/`).
 
 ### Scripts
 
@@ -67,8 +64,8 @@ No se suben a GitHub (`.gitignore`): `data/`, `reportes/`, `input/`, `.Renviron`
 | `03.2.embeddings_letras.py` | Único paso en Python (entorno `.venv`): convierte cada letra en un vector de significado multilingüe (`paraphrase-multilingual-MiniLM-L12-v2`). Incremental. El resto del modelo de temas (UMAP, k-means, c-TF-IDF) está en `R/temas_semanticos.R`. |
 | `04.descargar_clima.R` | Baja de Open-Meteo el clima diario de Santiago. Incremental. |
 | `05.chequear_letras.R` | Resume las letras: filas, % encontradas, instrumentales, duplicadas, vacías y % de escuchas con letra. |
-| `06.chequear_estilo.R` | Revisa que los textos del reporte sigan `ESTILO.md`. Solo informa. |
-| `08.generar_reporte_mensual.R` | Renderiza el reporte de un mes (por defecto, el anterior), lo guarda en `reportes/` y lo copia a la raíz. |
+| `06.chequear_estilo.R` | Revisa que los textos del reporte sigan `docs_proyecto/ESTILO.md`. Solo informa. |
+| `08.generar_reporte_mensual.R` | Renderiza el reporte de un mes (por defecto, el anterior), lo guarda en `reportes/` y lo copia a `reportes_qmd/`. |
 | `flujo_nocturno.sh` | Corrida completa: `[--mes AAAA-MM] [--desde-cero] [--reentrenar] [--apagar]`. |
 
 Si una consulta falla por la red, la canción o el artista no se registra y se reintenta en la próxima corrida.
@@ -101,9 +98,10 @@ Si una consulta falla por la red, la canción o el artista no se registra y se r
    Rscript scripts/02.descargar_tags.R
    Rscript scripts/03.descargar_letras.R
    Rscript scripts/04.descargar_clima.R
-   quarto render 07.analisis_escuchas.qmd
+   quarto render reportes_qmd/07.analisis_escuchas.qmd
+   quarto render reportes_qmd/11.letras.qmd
    Rscript scripts/08.generar_reporte_mensual.R [AAAA-MM]
-   quarto render 09.metodologia.qmd
+   quarto render reportes_qmd/09.metodologia.qmd
    ```
 
 ## Actualización
@@ -113,4 +111,4 @@ Si una consulta falla por la red, la canción o el artista no se registra y se r
 - **Candado:** `data/flujo.lock` impide que los dos flujos corran a la vez.
 - **Modelos:** los temas y playlists solo se reentrenan si lo nuevo supera el 15 % o con `--reentrenar`, y en ese caso hay que revisar sus textos.
 
-El detalle está en `FLUJO_DE_TRABAJO.txt`.
+El detalle está en `docs_proyecto/FLUJO_DE_TRABAJO.txt`.

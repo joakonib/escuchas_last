@@ -5,7 +5,7 @@ rem dos reportes y los publica en GitHub Pages (carpeta docs).
 rem Lo ejecuta la tarea "Last.fm escuchas" del Programador de tareas de Windows el
 rem dia 1 de cada mes (o al prender el computador, si ese dia estaba apagado).
 rem Cada paso que puede fallar se reintenta hasta 4 veces (red) o 2 (renders), con 1 minuto entre intentos
-rem (ver FLUJO_DE_TRABAJO.txt). El log queda en data\logs\actualizacion.log
+rem (ver docs_proyecto\FLUJO_DE_TRABAJO.txt). El log queda en data\logs\actualizacion.log
 
 cd /d C:\git_joako\escuchas_last
 if not exist data\logs mkdir data\logs
@@ -60,16 +60,16 @@ rem 2. Reportes: un error de codigo no se arregla reintentando, por eso 2 intent
 rem Si alguno falla, no se publica (para no subir HTML viejo como si fuera nuevo).
 set MAXI=2
 set FALLO=
-call :reintentar "Reporte general" %QUARTO% render 07.analisis_escuchas.qmd
+call :reintentar "Reporte general" %QUARTO% render reportes_qmd\07.analisis_escuchas.qmd
 if errorlevel 1 set FALLO=1
 rem Letras va despues del general: usa data\eras.parquet, que guarda el general
-call :reintentar "Letras" %QUARTO% render 11.letras.qmd
+call :reintentar "Letras" %QUARTO% render reportes_qmd\11.letras.qmd
 if errorlevel 1 set FALLO=1
 call :reintentar "Reporte mensual" %RSCRIPT% scripts\08.generar_reporte_mensual.R
 if errorlevel 1 set FALLO=1
-call :reintentar "Metodologia" %QUARTO% render 09.metodologia.qmd
+call :reintentar "Metodologia" %QUARTO% render reportes_qmd\09.metodologia.qmd
 if errorlevel 1 set FALLO=1
-call :reintentar "Flujo" %QUARTO% render 10.flujo_de_trabajo.qmd
+call :reintentar "Flujo" %QUARTO% render reportes_qmd\10.flujo_de_trabajo.qmd
 if errorlevel 1 set FALLO=1
 if defined FALLO (
   echo [%time%] Un render fallo: NO se publica. Revisar el log. >> %LOG%
@@ -79,14 +79,14 @@ if defined FALLO (
 )
 
 rem 3. Publicacion en GitHub Pages y subida de cambios
-copy /Y analisis_escuchas.html docs\analisis_escuchas.html >> %LOG% 2>&1
-copy /Y letras.html docs\letras.html >> %LOG% 2>&1
-copy /Y reporte_mensual.html docs\reporte_mensual.html >> %LOG% 2>&1
-copy /Y metodologia.html docs\metodologia.html >> %LOG% 2>&1
-copy /Y flujo.html docs\flujo.html >> %LOG% 2>&1
-del /q 07.analisis_escuchas.knit.md 07.analisis_escuchas.rmarkdown 11.letras.knit.md 11.letras.rmarkdown > nul 2>&1
-rem Los HTML de la raiz ya quedaron copiados en docs: se borran para no duplicarlos
-del /q analisis_escuchas.html letras.html reporte_mensual.html metodologia.html flujo.html > nul 2>&1
+copy /Y reportes_qmd\analisis_escuchas.html docs\analisis_escuchas.html >> %LOG% 2>&1
+copy /Y reportes_qmd\letras.html docs\letras.html >> %LOG% 2>&1
+copy /Y reportes_qmd\reporte_mensual.html docs\reporte_mensual.html >> %LOG% 2>&1
+copy /Y reportes_qmd\metodologia.html docs\metodologia.html >> %LOG% 2>&1
+copy /Y reportes_qmd\flujo.html docs\flujo.html >> %LOG% 2>&1
+del /q reportes_qmd\*.knit.md reportes_qmd\*.rmarkdown > nul 2>&1
+rem Los HTML de reportes_qmd ya quedaron copiados en docs: se borran para no duplicarlos
+del /q reportes_qmd\analisis_escuchas.html reportes_qmd\letras.html reportes_qmd\reporte_mensual.html reportes_qmd\metodologia.html reportes_qmd\flujo.html > nul 2>&1
 git add docs >> %LOG% 2>&1
 git commit -m "Actualizacion mensual de los reportes" >> %LOG% 2>&1
 set MAXI=4

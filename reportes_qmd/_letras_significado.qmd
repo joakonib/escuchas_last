@@ -22,8 +22,8 @@ fila_emb <- tibble(artista = emb$artista, cancion = emb$cancion, fila = seq_len(
 
 #### 🗺️ Mapa de significados
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** Cada letra se representa con un vector de 384 números que resume su significado, calculado con un modelo de lenguaje multilingüe (Reimers y Gurevych, 2019). UMAP (McInnes y otros, 2018) proyecta esos vectores en un plano intentando conservar quién es vecino de quién, de modo que dos canciones quedan cerca cuando dicen cosas parecidas, aunque estén en idiomas distintos. Las distancias grandes del plano no deben leerse literalmente, ya que UMAP cuida sobre todo la vecindad local.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+Cada letra se representa con un vector de 384 números que resume su significado, calculado con un modelo de lenguaje multilingüe (Reimers y Gurevych, 2019). UMAP (McInnes y otros, 2018) proyecta esos vectores en un plano intentando conservar quién es vecino de quién, de modo que dos canciones quedan cerca cuando dicen cosas parecidas, aunque estén en idiomas distintos. Las distancias grandes del plano no deben leerse literalmente, ya que UMAP cuida sobre todo la vecindad local.
 :::
 
 ```{r}
@@ -74,8 +74,8 @@ interactivo(p)
 
 #### 🧭 Deriva del significado
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** Para medir cuánto cambia de un año a otro lo que dicen las canciones que escucho se calcula el centro de gravedad de sus vectores, ponderado por cuántas veces escuché cada una, y se compara con el del año anterior mediante la distancia coseno, que va de 0 (mismo significado) hacia arriba. Es la misma idea con la que la lingüística computacional mide cómo cambia el significado de una palabra en el tiempo (Hamilton y otros, 2016). Además, E-Divisive (Matteson y James, 2014) busca en qué meses cambia de manera significativa ese centro, para compararlo con las eras de géneros.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+Para medir cuánto cambia de un año a otro lo que dicen las canciones que escucho se calcula el centro de gravedad de sus vectores, ponderado por cuántas veces escuché cada una, y se compara con el del año anterior mediante la distancia coseno, que va de 0 (mismo significado) hacia arriba. Es la misma idea con la que la lingüística computacional mide cómo cambia el significado de una palabra en el tiempo (Hamilton y otros, 2016). Además, E-Divisive (Matteson y James, 2014) busca en qué meses cambia de manera significativa ese centro, para compararlo con las eras de géneros.
 :::
 
 ```{r}
@@ -146,8 +146,8 @@ tabla(tibble(cambio = format(puntos_sig, "%m-%Y")
 
 #### 🎯 Ideas guiadas
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** En vez de dejar que el modelo arme los temas por su cuenta, aquí se definen de antemano doce ideas (protesta, desamor, muerte, fiesta y otras), cada una descrita con cuatro frases en español e inglés, y se mide cuánto se acerca cada letra a cada idea con la similitud coseno entre sus vectores. Es una forma de clasificación sin ejemplos etiquetados (*zero-shot*), cercana a los diccionarios temáticos del análisis de contenido (Grimmer y Stewart, 2013), con la ventaja de que entiende sinónimos y otros idiomas. Las frases de cada idea están en `scripts/anclas_letras.csv`.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+En vez de dejar que el modelo arme los temas por su cuenta, aquí se definen de antemano doce ideas (protesta, desamor, muerte, fiesta y otras), cada una descrita con cuatro frases en español e inglés, y se mide cuánto se acerca cada letra a cada idea con la similitud coseno entre sus vectores. Es una forma de clasificación sin ejemplos etiquetados (*zero-shot*), cercana a los diccionarios temáticos del análisis de contenido (Grimmer y Stewart, 2013), con la ventaja de que entiende sinónimos y otros idiomas. Las frases de cada idea están en `scripts/anclas_letras.csv`.
 :::
 
 ```{r}
@@ -215,8 +215,8 @@ cambio_ideas <- ideas_anio %>%
 
 #### 👯 Parecidos por lo que dicen
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** Dos artistas pueden parecerse por cómo suenan o por lo que dicen. Para lo primero se usan las etiquetas de Last.fm de cada artista, y para lo segundo el significado promedio de sus letras. La relación entre ambas miradas se mide con la correlación entre las dos matrices de similitud, al estilo de la prueba de Mantel (1967), en donde la significancia se obtiene permutando los artistas.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+Dos artistas pueden parecerse por cómo suenan o por lo que dicen. Para lo primero se usan las etiquetas de Last.fm de cada artista, y para lo segundo el significado promedio de sus letras. La relación entre ambas miradas se mide con la correlación entre las dos matrices de similitud, al estilo de la prueba de Mantel (1967), en donde la significancia se obtiene permutando los artistas.
 :::
 
 ```{r}
@@ -289,8 +289,8 @@ tagList(
 
 #### 🎣 ¿Qué letras me enganchan?
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** Para saber si algún rasgo de la letra se asocia a que una canción la escuche más veces se usa una regresión con efectos fijos de artista (Wooldridge, 2010), es decir, se comparan solo canciones de un mismo artista. De esta forma se descuenta que algunos artistas me gusten más que otros, y cada coeficiente responde a la pregunta de si, entre las canciones de un mismo artista, las que tienen más de ese rasgo son las que pongo más. Los rasgos están estandarizados, por lo cual cada coeficiente indica el cambio en el logaritmo de las escuchas por cada desviación estándar del rasgo.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+Para saber si algún rasgo de la letra se asocia a que una canción la escuche más veces se usa una regresión con efectos fijos de artista (Wooldridge, 2010), es decir, se comparan solo canciones de un mismo artista. De esta forma se descuenta que algunos artistas me gusten más que otros, y cada coeficiente responde a la pregunta de si, entre las canciones de un mismo artista, las que tienen más de ese rasgo son las que pongo más. Los rasgos están estandarizados, por lo cual cada coeficiente indica el cambio en el logaritmo de las escuchas por cada desviación estándar del rasgo.
 :::
 
 ```{r}

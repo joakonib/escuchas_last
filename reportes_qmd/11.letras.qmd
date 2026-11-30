@@ -15,9 +15,9 @@ format:
     fig-width: 9
     fig-height: 5
     fig-dpi: 144
-    css: assets/estilo.css
-    include-before-body: assets/saltar.html
-    include-after-body: assets/redibujar.html
+    css: ../assets/estilo.css
+    include-before-body: ../assets/saltar.html
+    include-after-body: ../assets/redibujar.html
 execute:
   warning: false
   message: false
@@ -106,8 +106,8 @@ tagList(
 
 #### 🎭 Las ocho emociones
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** El léxico NRC (Mohammad y Turney, 2013) asocia miles de palabras a las ocho emociones básicas de Plutchik (1980): alegría, tristeza, rabia, miedo, confianza, asco, sorpresa y anticipación. Para cada letra se calcula cuántas palabras de cada emoción tiene por cada cien palabras, y como el léxico en español es una traducción, la cifra se estandariza dentro de cada idioma. Cabe señalar que un léxico no entiende la ironía ni el contexto, por lo cual sirve para tendencias de muchas canciones y no para leer una canción en particular.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+El léxico NRC (Mohammad y Turney, 2013) asocia miles de palabras a las ocho emociones básicas de Plutchik (1980): alegría, tristeza, rabia, miedo, confianza, asco, sorpresa y anticipación. Para cada letra se calcula cuántas palabras de cada emoción tiene por cada cien palabras, y como el léxico en español es una traducción, la cifra se estandariza dentro de cada idioma. Cabe señalar que un léxico no entiende la ironía ni el contexto, por lo cual sirve para tendencias de muchas canciones y no para leer una canción en particular.
 :::
 
 ```{r}
@@ -172,8 +172,8 @@ tabla(transmute(emo_era, nombre, mas, menos)
 
 #### 🕰️ ¿Cuándo escucho letras más oscuras?
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** La teoría del manejo del ánimo (Zillmann, 1988) plantea que elegimos lo que escuchamos para regular cómo nos sentimos, mientras que la investigación sobre música triste (Van den Tol y Edwards, 2013) muestra que muchas personas buscan canciones tristes justamente cuando están tristes. Aquí se cruza el sentimiento de cada letra (positivo menos negativo, estandarizado por idioma) con la hora, el día y el clima en que la escuché. Para el clima, cada día lluvioso se compara con los días secos de su mismo mes, de modo que no se confunda con la estación.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+La teoría del manejo del ánimo (Zillmann, 1988) plantea que elegimos lo que escuchamos para regular cómo nos sentimos, mientras que la investigación sobre música triste (Van den Tol y Edwards, 2013) muestra que muchas personas buscan canciones tristes justamente cuando están tristes. Aquí se cruza el sentimiento de cada letra (positivo menos negativo, estandarizado por idioma) con la hora, el día y el clima en que la escuché. Para el clima, cada día lluvioso se compara con los días secos de su mismo mes, de modo que no se confunda con la estación.
 :::
 
 ```{r}
@@ -233,8 +233,8 @@ dias_lluvia <- sum(dias_sent$lluvia)
 
 #### 🗣️ Yo, tú, nosotros
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** Pennebaker (2011) mostró, con el diccionario LIWC, que las palabras más pequeñas, como los pronombres, dicen mucho de cómo se posiciona quien habla, ya que el yo se asocia a la introspección y al malestar, el tú a la interpelación de otro, y el nosotros a lo colectivo y la pertenencia. Aquí se cuenta, en cada letra, qué parte de sus pronombres personales corresponde a cada persona, usando la lista del idioma de la letra. En español, «los» y «las» no se cuentan porque casi siempre son artículos.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+Pennebaker (2011) mostró, con el diccionario LIWC, que las palabras más pequeñas, como los pronombres, dicen mucho de cómo se posiciona quien habla, ya que el yo se asocia a la introspección y al malestar, el tú a la interpelación de otro, y el nosotros a lo colectivo y la pertenencia. Aquí se cuenta, en cada letra, qué parte de sus pronombres personales corresponde a cada persona, usando la lista del idioma de la letra. En español, «los» y «las» no se cuentan porque casi siempre son artículos.
 :::
 
 ```{r}
@@ -289,8 +289,8 @@ tabla(bind_rows(mutate(mas_nos, grupo = "Más «nosotros»", valor = Nosotros), 
 
 #### 📚 Riqueza del vocabulario
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** La forma más simple de medir la riqueza de un texto es dividir sus palabras distintas por el total, pero esa razón baja siempre que el texto es más largo. Por eso se usa el MTLD (McCarthy y Jarvis, 2010), que recorre la letra y cuenta cuántas palabras alcanza a avanzar antes de que la variedad caiga bajo un umbral, de modo que no depende del largo. Un MTLD alto indica letras con un vocabulario amplio y poco repetido, como el rap más denso, mientras que uno bajo indica letras de pocas palabras que vuelven una y otra vez. Solo se consideran letras de al menos 80 palabras.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+La forma más simple de medir la riqueza de un texto es dividir sus palabras distintas por el total, pero esa razón baja siempre que el texto es más largo. Por eso se usa el MTLD (McCarthy y Jarvis, 2010), que recorre la letra y cuenta cuántas palabras alcanza a avanzar antes de que la variedad caiga bajo un umbral, de modo que no depende del largo. Un MTLD alto indica letras con un vocabulario amplio y poco repetido, como el rap más denso, mientras que uno bajo indica letras de pocas palabras que vuelven una y otra vez. Solo se consideran letras de al menos 80 palabras.
 :::
 
 ```{r}
@@ -337,8 +337,8 @@ tabla(bind_rows(mutate(ricos, grupo = "Vocabulario más amplio"), mutate(simples
 
 #### 🔁 Versos y coros
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** Además de medir la repetición comprimiendo la letra (Morris, 2017), que se muestra en el reporte general, aquí se mira la estructura de la canción, es decir, qué parte de sus versos se repite y cuántas veces suena el verso más repetido, que suele ser el coro. Para esto se conservaron los saltos de línea de las letras, y se omiten las marcas como «[Coro]» y las letras de menos de ocho versos.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+Además de medir la repetición comprimiendo la letra (Morris, 2017), que se muestra en el reporte general, aquí se mira la estructura de la canción, es decir, qué parte de sus versos se repite y cuántas veces suena el verso más repetido, que suele ser el coro. Para esto se conservaron los saltos de línea de las letras, y se omiten las marcas como «[Coro]» y las letras de menos de ocho versos.
 :::
 
 ```{r}

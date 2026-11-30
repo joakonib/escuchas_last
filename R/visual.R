@@ -199,5 +199,6 @@ ciro <- function(cual = c("metal", "postpunk", "rapero", "encuestas", "natural",
                   ,fan = 338, genealogia = 408, laboratorio = 379, archivo = 377, limpieza = 328, guardia = 343
                   ,poeta = 316, mascaras = 348, telescopio = 395, coro = 370)[[cual]] / 360
   ancho <- if (clase == "ciro-saludo") 96 else 90
-  htmltools::tags$img(src = archivo, alt = alt, class = clase, width = ancho, height = round(ancho / proporcion))
+  #### ruta completa: los qmd están en reportes_qmd/ y Quarto busca las imágenes desde ahí
+  htmltools::tags$img(src = normalizePath(archivo, winslash = "/"), alt = alt, class = clase, width = ancho, height = round(ancho / proporcion))
 }

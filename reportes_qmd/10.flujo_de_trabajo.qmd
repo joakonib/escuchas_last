@@ -11,8 +11,8 @@ format:
     toc-title: "Contenido"
     toc-depth: 2
     embed-resources: true
-    css: assets/estilo.css
-    include-before-body: assets/saltar.html
+    css: ../assets/estilo.css
+    include-before-body: ../assets/saltar.html
 execute:
   echo: false
   warning: false
@@ -51,7 +51,7 @@ tagList(navegacion("flujo"), linea_generacion(), boton_volver())
 ```
 
 ::: {.bienvenida}
-👋 Esta página explica cómo se mantienen al día [el reporte general](analisis_escuchas.html), [el de letras](letras.html), [el reporte mensual](reporte_mensual.html) y [la metodología](metodologia.html), considerando de dónde sale cada dato, en qué orden corre cada script y qué reglas cuidan que nada se pierda ni se duplique. El código está en [GitHub](https://github.com/joakonib/escuchas_last) y el detalle técnico, en `FLUJO_DE_TRABAJO.txt`.
+👋 Esta página explica cómo se mantienen al día [el reporte general](analisis_escuchas.html), [el de letras](letras.html), [el reporte mensual](reporte_mensual.html) y [la metodología](metodologia.html), considerando de dónde sale cada dato, en qué orden corre cada script y qué reglas cuidan que nada se pierda ni se duplique. El código está en [GitHub](https://github.com/joakonib/escuchas_last) y el detalle técnico, en [`FLUJO_DE_TRABAJO.txt`](https://github.com/joakonib/escuchas_last/blob/main/docs_proyecto/FLUJO_DE_TRABAJO.txt).
 :::
 
 ## 🗺️ El flujo completo

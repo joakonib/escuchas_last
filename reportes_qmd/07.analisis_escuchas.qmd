@@ -15,9 +15,9 @@ format:
     fig-width: 9
     fig-height: 5
     fig-dpi: 144
-    css: assets/estilo.css
-    include-before-body: assets/saltar.html
-    include-after-body: assets/redibujar.html
+    css: ../assets/estilo.css
+    include-before-body: ../assets/saltar.html
+    include-after-body: ../assets/redibujar.html
 execute:
   warning: false
   message: false
@@ -600,8 +600,8 @@ interactivo(p)
 
 #### Franjas y sesiones
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** La socióloga Tia DeNora, en *Music in Everyday Life* (2000), describe la música como una "tecnología del yo", es decir, algo que utilizamos para regular el ánimo, la energía y la concentración en la vida cotidiana. En este sentido, mi patrón de escucha en horario de oficina resulta coherente con dicha idea, ya que la música aparece principalmente como compañía para trabajar.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+La socióloga Tia DeNora, en *Music in Everyday Life* (2000), describe la música como una "tecnología del yo", es decir, algo que utilizamos para regular el ánimo, la energía y la concentración en la vida cotidiana. En este sentido, mi patrón de escucha en horario de oficina resulta coherente con dicha idea, ya que la música aparece principalmente como compañía para trabajar.
 :::
 
 ```{r}
@@ -619,7 +619,7 @@ franjas <- escuchas %>%
 finde <- mean(escuchas$semana %in% c("sáb", "dom"))
 ```
 
-<img src="assets/ciro/ciro_cafe.webp" alt="Ciro, mi gato gris y blanco, con camisa hawaiana de flores y los ojos cerrados de gusto, tomando una taza de café" class="ciro-lateral" width="90" height="115">
+<img src="../assets/ciro/ciro_cafe.webp" alt="Ciro, mi gato gris y blanco, con camisa hawaiana de flores y los ojos cerrados de gusto, tomando una taza de café" class="ciro-lateral" width="90" height="115">
 
 Respecto a los momentos del día, escucho el `r pct(filter(franjas, str_starts(franja, "Tarde"))$share)` de mi música en la tarde, el `r pct(filter(franjas, str_starts(franja, "Mañana"))$share)` en la mañana, el `r pct(filter(franjas, str_starts(franja, "Noche"))$share)` en la noche y el `r pct(filter(franjas, str_starts(franja, "Madrugada"))$share)` de madrugada. Asimismo, los fines de semana concentran el `r pct(finde)` de las escuchas, cuando si fuera parejo correspondería a un 29%, lo cual indica que la música me acompaña sobre todo durante la semana.
 
@@ -751,8 +751,8 @@ galeria(imagen_disco(top_disc$artista, top_disc$album), top_disc$album
 
 #### Ranking año a año
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** El pico de reminiscencia (*reminiscence bump*) es la tendencia a recordar con más cariño la música que escuchamos entre los 10 y los 30 años (Krumhansl y Zupnick, 2013). Los artistas que vuelven al ranking año tras año, como Tenemos Explosivos, que está entre mis diez más escuchados en diez de los catorce años, o Black Sabbath, son candidatos a ser esa banda sonora fundacional.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+El pico de reminiscencia (*reminiscence bump*) es la tendencia a recordar con más cariño la música que escuchamos entre los 10 y los 30 años (Krumhansl y Zupnick, 2013). Los artistas que vuelven al ranking año tras año, como Tenemos Explosivos, que está entre mis diez más escuchados en diez de los catorce años, o Black Sabbath, son candidatos a ser esa banda sonora fundacional.
 :::
 
 ```{r}
@@ -819,8 +819,8 @@ tabla(por_anio, titulo = "Artista y canción de cada año", filas = 20
 
 #### Quiénes suenan juntos
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** El análisis de redes representa cada artista como un nodo y une a los que suelen sonar en una misma sesión. El método de Louvain (Blondel y otros, 2008) busca luego las comunidades, es decir, grupos de artistas más conectados entre sí que con el resto, sin decirle cuántos grupos hay.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+El análisis de redes representa cada artista como un nodo y une a los que suelen sonar en una misma sesión. El método de Louvain (Blondel y otros, 2008) busca luego las comunidades, es decir, grupos de artistas más conectados entre sí que con el resto, sin decirle cuántos grupos hay.
 :::
 
 ```{r}
@@ -942,8 +942,8 @@ Respecto a qué tan concentrado está mi gusto, `r which(conc$acum >= 0.5)[1]` a
 
 #### ¿Soy omnívoro?
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** Bourdieu (1979) entendía el gusto como una marca de clase, en donde las élites consumían "alta cultura" y despreciaban lo popular. Posteriormente, Richard Peterson (1992; Peterson y Kern, 1996) mostró que esto cambió, dado que el nuevo signo de distinción corresponde a ser omnívoro, es decir, disfrutar de muchos géneros, cultos y populares a la vez.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+Bourdieu (1979) entendía el gusto como una marca de clase, en donde las élites consumían "alta cultura" y despreciaban lo popular. Posteriormente, Richard Peterson (1992; Peterson y Kern, 1996) mostró que esto cambió, dado que el nuevo signo de distinción corresponde a ser omnívoro, es decir, disfrutar de muchos géneros, cultos y populares a la vez.
 :::
 
 ::: {.callout-note appearance="simple" icon="false"}
@@ -1016,8 +1016,8 @@ interactivo(p)
 
 #### Dentro de cada sesión
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** Las sesiones de escucha suelen combinar canciones conocidas con otras nuevas, y el equilibrio entre ambas cambia de una persona a otra y en el tiempo. Investigadores de Deezer lo estudiaron como una mezcla que se puede medir y anticipar dentro de cada sesión (RecSys, 2025).
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+Las sesiones de escucha suelen combinar canciones conocidas con otras nuevas, y el equilibrio entre ambas cambia de una persona a otra y en el tiempo. Investigadores de Deezer lo estudiaron como una mezcla que se puede medir y anticipar dentro de cada sesión (RecSys, 2025).
 :::
 
 ```{r}
@@ -1699,8 +1699,8 @@ tabla_eras <- resumen_eras %>%
 
 #### ¿Coinciden con otro método?
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** Matteson y James (2014) propusieron E-Divisive, un método que busca los puntos de una serie en que cambia su distribución completa, sin suponer una forma para los datos, y que con una prueba de permutaciones indica si cada cambio es significativo. A diferencia de las eras, no fija de antemano cuántos cortes hay.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+Matteson y James (2014) propusieron E-Divisive, un método que busca los puntos de una serie en que cambia su distribución completa, sin suponer una forma para los datos, y que con una prueba de permutaciones indica si cada cambio es significativo. A diferencia de las eras, no fija de antemano cuántos cortes hay.
 :::
 
 ```{r}
@@ -1739,8 +1739,8 @@ Cuatro técnicas de estadística y aprendizaje automático para mirar mis gustos
 
 #### 🧭 El espacio de mis gustos
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** Pierre Bourdieu, en *La distinción* (1979), utilizó el análisis de correspondencias para dibujar el espacio de los gustos de la sociedad francesa, en donde las características que suelen ir juntas quedan cerca. En este caso se aplica un análisis de correspondencias múltiples (Le Roux y Rouanet, 2010) a los artistas que escuché al menos 20 veces, describiendo a cada uno según su género, origen, popularidad, ánimo, momento de escucha, permanencia, intensidad e idioma. La época en que llegó cada artista no participa en la construcción de los ejes, ya que se proyecta posteriormente con el objetivo de observar si el espacio se relaciona con el paso del tiempo.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+Pierre Bourdieu, en *La distinción* (1979), utilizó el análisis de correspondencias para dibujar el espacio de los gustos de la sociedad francesa, en donde las características que suelen ir juntas quedan cerca. En este caso se aplica un análisis de correspondencias múltiples (Le Roux y Rouanet, 2010) a los artistas que escuché al menos 20 veces, describiendo a cada uno según su género, origen, popularidad, ánimo, momento de escucha, permanencia, intensidad e idioma. La época en que llegó cada artista no participa en la construcción de los ejes, ya que se proyecta posteriormente con el objetivo de observar si el espacio se relaciona con el paso del tiempo.
 :::
 
 ```{r}
@@ -1838,8 +1838,8 @@ epocas_acm <- filter(categorias_acm, variable == "Época") %>% arrange(categoria
 
 #### 🎧 Playlists ocultas
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** El modelo de tópicos LDA (*Latent Dirichlet Allocation*, Blei, Ng y Jordan, 2003) se creó para descubrir temas en colecciones de textos, para lo cual supone que cada documento mezcla varios temas y que cada tema es un conjunto de palabras que aparecen juntas. En este caso, cada semana es un "documento" y cada artista una "palabra", por lo cual los "temas" que encuentra corresponden a mis playlists ocultas, es decir, artistas que tiendo a escuchar en las mismas semanas aunque nunca haya armado esas listas.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+El modelo de tópicos LDA (*Latent Dirichlet Allocation*, Blei, Ng y Jordan, 2003) se creó para descubrir temas en colecciones de textos, para lo cual supone que cada documento mezcla varios temas y que cada tema es un conjunto de palabras que aparecen juntas. En este caso, cada semana es un "documento" y cada artista una "palabra", por lo cual los "temas" que encuentra corresponden a mis playlists ocultas, es decir, artistas que tiendo a escuchar en las mismas semanas aunque nunca haya armado esas listas.
 :::
 
 ```{r}
@@ -1916,8 +1916,8 @@ tabla(select(playlists, nombre, artistas), titulo = "Qué hay en cada playlist o
 
 #### ⏳ ¿Cuánto dura un amor musical?
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** El análisis de supervivencia se creó en medicina para estimar cuánto tiempo pasa hasta un evento, como una recaída. El estimador de Kaplan-Meier (1958) permite usar casos que todavía no tienen el evento (*censurados*). Aquí el "paciente" es cada artista que escuché al menos 20 veces; su vida empieza el día que lo escuché por primera vez, y "muere" si llevo más de un año sin ponerlo. Los que sigo escuchando están vivos (censurados).
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+El análisis de supervivencia se creó en medicina para estimar cuánto tiempo pasa hasta un evento, como una recaída. El estimador de Kaplan-Meier (1958) permite usar casos que todavía no tienen el evento (*censurados*). Aquí el "paciente" es cada artista que escuché al menos 20 veces; su vida empieza el día que lo escuché por primera vez, y "muere" si llevo más de un año sin ponerlo. Los que sigo escuchando están vivos (censurados).
 :::
 
 ```{r}
@@ -1962,8 +1962,8 @@ interactivo(p)
 
 #### 🤖 ¿Puede una máquina adivinar cuándo escucho?
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** Probé cinco técnicas de clasificación para adivinar en qué momento escuché cada canción (horario laboral, noche o fin de semana) a partir de cómo es la música, la temporada y cuánto tiempo llevo escuchando a cada artista, sin usar nunca la hora ni el día. Cada una se evalúa con artistas que no vio durante el entrenamiento, con el fin de que no pueda acertar memorizándolos. El detalle de cada técnica se encuentra en la [metodología](metodologia.html#modelos).
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+Probé cinco técnicas de clasificación para adivinar en qué momento escuché cada canción (horario laboral, noche o fin de semana) a partir de cómo es la música, la temporada y cuánto tiempo llevo escuchando a cada artista, sin usar nunca la hora ni el día. Cada una se evalúa con artistas que no vio durante el entrenamiento, con el fin de que no pueda acertar memorizándolos. El detalle de cada técnica se encuentra en la [metodología](metodologia.html#modelos).
 :::
 
 ```{r}
@@ -2269,8 +2269,8 @@ tabla(palabras_epoca, titulo = "Las palabras propias de cada época"
 #### 🧩 Los temas de mis canciones
 
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** Cada letra se convierte en un vector de significado con un modelo de lenguaje multilingüe, siguiendo el enfoque de BERTopic (Grootendorst, 2022). Gracias a ello una canción de amor en español y otra en inglés quedan cerca aunque no compartan palabras, por lo cual los temas se arman por lo que dicen las canciones y no por su idioma. Luego las letras se agrupan en diez temas y cada uno se describe con sus palabras más características. El peso de un tema en mi vida depende de cuántas veces escuché las canciones que hablan de él.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+Cada letra se convierte en un vector de significado con un modelo de lenguaje multilingüe, siguiendo el enfoque de BERTopic (Grootendorst, 2022). Gracias a ello una canción de amor en español y otra en inglés quedan cerca aunque no compartan palabras, por lo cual los temas se arman por lo que dicen las canciones y no por su idioma. Luego las letras se agrupan en diez temas y cada uno se describe con sus palabras más características. El peso de un tema en mi vida depende de cuántas veces escuché las canciones que hablan de él.
 :::
 
 ```{r}
@@ -2409,8 +2409,8 @@ interactivo(p)
 
 #### 🎭 Lo que dice y cómo suena
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** El sentimiento de cada letra se calcula con el léxico NRC (Mohammad y Turney, 2013), que clasifica palabras como positivas o negativas, y se estandariza dentro de cada idioma. Cómo suena corresponde a la valencia de las etiquetas del artista, por lo cual se trata de una medida del artista y no de cada canción. Cabe señalar que un léxico no entiende la ironía ni el contexto, por lo que los casos individuales deben tomarse con cautela.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+El sentimiento de cada letra se calcula con el léxico NRC (Mohammad y Turney, 2013), que clasifica palabras como positivas o negativas, y se estandariza dentro de cada idioma. Cómo suena corresponde a la valencia de las etiquetas del artista, por lo cual se trata de una medida del artista y no de cada canción. Cabe señalar que un léxico no entiende la ironía ni el contexto, por lo que los casos individuales deben tomarse con cautela.
 :::
 
 ```{r}
@@ -2464,8 +2464,8 @@ tagList(
 
 #### 🔁 ¿Qué tan repetitivas son?
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** Colin Morris (2017) midió la repetición de las letras pop comprimiéndolas con el mismo algoritmo de los archivos ZIP, ya que un texto que se repite mucho se comprime más. Con ese método mostró que las letras de las canciones más populares se volvieron más repetitivas con las décadas.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+Colin Morris (2017) midió la repetición de las letras pop comprimiéndolas con el mismo algoritmo de los archivos ZIP, ya que un texto que se repite mucho se comprime más. Con ese método mostró que las letras de las canciones más populares se volvieron más repetitivas con las décadas.
 :::
 
 ```{r}
@@ -2559,8 +2559,8 @@ Finalmente, en `r cf$anios` años cambiaron los géneros, aunque Tenemos Explosi
 
 #### En loop
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** El efecto de mera exposición (Zajonc, 1968) plantea que algo nos gusta más mientras más lo vemos o escuchamos. Sin embargo, Berlyne (1971) mostró que la relación corresponde a una U invertida, ya que el gusto sube con la repetición hasta un punto y después cae por saturación. En este sentido, las canciones en loop podrían representar ese punto más alto, mientras que los "amores olvidados" corresponderían a la bajada.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+El efecto de mera exposición (Zajonc, 1968) plantea que algo nos gusta más mientras más lo vemos o escuchamos. Sin embargo, Berlyne (1971) mostró que la relación corresponde a una U invertida, ya que el gusto sube con la repetición hasta un punto y después cae por saturación. En este sentido, las canciones en loop podrían representar ese punto más alto, mientras que los "amores olvidados" corresponderían a la bajada.
 :::
 
 ```{r}
@@ -2704,8 +2704,8 @@ tabla(fieles, titulo = "Los de siempre"
 
 #### Antes del adiós
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** Benson, Kumar y Tomkins (2016) analizaron historiales completos de Last.fm y mostraron que, antes de abandonar algo, las personas lo consumen cada vez más espaciado, como una señal de aburrimiento que aparece antes del abandono.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+Benson, Kumar y Tomkins (2016) analizaron historiales completos de Last.fm y mostraron que, antes de abandonar algo, las personas lo consumen cada vez más espaciado, como una señal de aburrimiento que aparece antes del abandono.
 :::
 
 ```{r}
@@ -2753,8 +2753,8 @@ interactivo(p)
 
 #### ¿A quién vuelvo?
 
-::: {.callout-tip appearance="simple" icon="false"}
-**Teoría.** La teoría ACT-R de la memoria (Anderson y Schooler, 1991) plantea que la probabilidad de recordar algo depende de cuántas veces lo hemos visto y de hace cuánto, con un olvido que decae como una potencia del tiempo. Reiter-Haas y otros (2021) la aplicaron a Last.fm para predecir qué música vuelve a escuchar cada persona.
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+La teoría ACT-R de la memoria (Anderson y Schooler, 1991) plantea que la probabilidad de recordar algo depende de cuántas veces lo hemos visto y de hace cuánto, con un olvido que decae como una potencia del tiempo. Reiter-Haas y otros (2021) la aplicaron a Last.fm para predecir qué música vuelve a escuchar cada persona.
 :::
 
 ```{r}

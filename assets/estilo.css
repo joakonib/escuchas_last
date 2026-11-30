@@ -695,3 +695,44 @@ img { max-width: 100%; height: auto; }
   font-size: 0.88rem;
   line-height: 1.35;
 }
+
+/* Plegables: teoría y "Ver más" (resumen arriba, detalle a un clic) */
+.callout-header[data-bs-toggle="collapse"] { cursor: pointer; }
+.callout-header[data-bs-toggle="collapse"]:focus-visible { outline: 2px solid #2f7d4a; outline-offset: 2px; }
+.callout.teoria .callout-title-container { color: #27613a; font-weight: 600; }
+.ver-mas.callout { border-left-color: #2f7d4a; }
+.ver-mas .callout-title-container { color: #27613a; font-weight: 600; }
+
+/* "En corto": la idea principal de cada sección, en una línea */
+.en-corto {
+  border-left: 4px solid #2f7d4a;
+  background: #f1f5f1;
+  padding: 10px 14px;
+  margin: 4px 0 16px;
+  border-radius: 0 8px 8px 0;
+  color: #1f1f1f;
+}
+
+/* Mapa del reporte: una tarjeta por sección con su idea principal */
+.mapa {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+  margin: 8px 0 24px;
+}
+.mapa a {
+  display: block;
+  border: 1px solid #d9d8d3;
+  border-radius: 10px;
+  padding: 10px 12px;
+  text-decoration: none;
+  color: #1f1f1f;
+  background: #fcfcfb;
+}
+.mapa a:hover { border-color: #2f7d4a; }
+.mapa a:focus-visible { outline: 2px solid #2f7d4a; outline-offset: 2px; }
+.mapa .mapa-titulo { font-weight: 700; color: #27613a; display: block; margin-bottom: 2px; }
+.mapa .mapa-texto { font-size: 0.9rem; color: #52514e; line-height: 1.35; }
+@media (max-width: 640px) {
+  .mapa { grid-template-columns: 1fr; }
+}

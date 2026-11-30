@@ -5,7 +5,7 @@ pacman::p_load(tidyverse)
 
 # 1. Texto del reporte ------
 args <- commandArgs(trailingOnly = TRUE)
-archivo <- if (length(args) > 0) args[1] else "07.analisis_escuchas.qmd"
+archivo <- if (length(args) > 0) args[1] else "reportes_qmd/07.analisis_escuchas.qmd"
 
 lineas <- readLines(archivo, encoding = "UTF-8", warn = FALSE)
 cerca <- cumsum(str_starts(lineas, "```")) %% 2 == 1

@@ -65,9 +65,11 @@ imagen <- function(tipo, artista, album = NULL) {
 }
 
 ## 3.1 Vectorización ------
-imagen_artista <- function(artistas) vapply(artistas, function(a) imagen("artist", a), "", USE.NAMES = FALSE)
+#### ruta completa: los qmd están en reportes_qmd/ y Quarto busca las imágenes desde ahí
+ruta_completa <- function(x) ifelse(is.na(x), NA_character_, normalizePath(x, winslash = "/", mustWork = FALSE))
+imagen_artista <- function(artistas) ruta_completa(vapply(artistas, function(a) imagen("artist", a), "", USE.NAMES = FALSE))
 imagen_disco <- function(artistas, albumes) {
-  mapply(function(a, b) imagen("album", a, b), artistas, albumes, USE.NAMES = FALSE)
+  ruta_completa(mapply(function(a, b) imagen("album", a, b), artistas, albumes, USE.NAMES = FALSE))
 }
 
 # 4. Galería de tarjetas ------
