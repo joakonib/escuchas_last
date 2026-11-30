@@ -2818,6 +2818,53 @@ padding: 12px 14px;
 font-size: 0.88rem;
 line-height: 1.35;
 }
+
+.callout-header[data-bs-toggle="collapse"] { cursor: pointer; }
+.callout-header[data-bs-toggle="collapse"]:focus-visible { outline: 2px solid #2f7d4a; outline-offset: 2px; }
+.callout.teoria .callout-title-container { color: #27613a; font-weight: 600; }
+.ver-mas.callout { border-left-color: #2f7d4a; }
+.ver-mas .callout-title-container { color: #27613a; font-weight: 600; }
+
+.en-corto {
+border-left: 4px solid #2f7d4a;
+background: #f1f5f1;
+padding: 10px 14px;
+margin: 4px 0 16px;
+border-radius: 0 8px 8px 0;
+color: #1f1f1f;
+}
+
+.mapa {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+gap: 10px;
+margin: 8px 0 24px;
+}
+.mapa a {
+display: block;
+border: 1px solid #d9d8d3;
+border-radius: 10px;
+padding: 10px 12px;
+text-decoration: none;
+color: #1f1f1f;
+background: #fcfcfb;
+}
+.mapa a:hover { border-color: #2f7d4a; }
+.mapa a:focus-visible { outline: 2px solid #2f7d4a; outline-offset: 2px; }
+.mapa .mapa-titulo { font-weight: 700; color: #27613a; display: block; margin-bottom: 2px; }
+.mapa .mapa-texto { font-size: 0.9rem; color: #52514e; line-height: 1.35; }
+@media (max-width: 640px) {
+.mapa { grid-template-columns: 1fr; }
+}
+
+details.seguir { margin-top: 4px; }
+details.seguir > summary {
+cursor: pointer;
+color: #27613a;
+font-weight: 600;
+margin-bottom: 10px;
+}
+details.seguir > summary:focus-visible { outline: 2px solid #2f7d4a; outline-offset: 2px; }
 </style>
 </head>
 
@@ -2874,7 +2921,7 @@ line-height: 1.35;
 <a href="metodologia.html">🔧 Metodología</a>
 <span class="nav-actual" aria-current="page">🔄 Flujo</span>
 </nav>
-<div class="generado">🕒 Fecha y hora de generación: 30-11-2026, 00:11 (hora de Chile)</div>
+<div class="generado">🕒 Fecha y hora de generación: 30-11-2026, 00:33 (hora de Chile)</div>
 <div class="volver">
 <a class="volver-principal" href="analisis_escuchas.html">← Reporte general</a>
 <a class="volver-portada" href="index.html" title="Portada" aria-label="Portada">🏠</a>
@@ -2898,7 +2945,7 @@ line-height: 1.35;
 .leyenda span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
 </style>
 <div class="bienvenida">
-<p>👋 Esta página explica cómo se mantienen al día <a href="analisis_escuchas.html">el reporte general</a>, <a href="letras.html">el de letras</a>, <a href="reporte_mensual.html">el reporte mensual</a> y <a href="metodologia.html">la metodología</a>, considerando de dónde sale cada dato, en qué orden corre cada script y qué reglas cuidan que nada se pierda ni se duplique. El código está en <a href="https://github.com/joakonib/escuchas_last">GitHub</a> y el detalle técnico, en <code>FLUJO_DE_TRABAJO.txt</code>.</p>
+<p>👋 Esta página explica cómo se mantienen al día <a href="analisis_escuchas.html">el reporte general</a>, <a href="letras.html">el de letras</a>, <a href="reporte_mensual.html">el reporte mensual</a> y <a href="metodologia.html">la metodología</a>, considerando de dónde sale cada dato, en qué orden corre cada script y qué reglas cuidan que nada se pierda ni se duplique. El código está en <a href="https://github.com/joakonib/escuchas_last">GitHub</a> y el detalle técnico, en <a href="https://github.com/joakonib/escuchas_last/blob/main/docs_proyecto/FLUJO_DE_TRABAJO.txt"><code>FLUJO_DE_TRABAJO.txt</code></a>.</p>
 </div>
 <section id="el-flujo-completo" class="level2">
 <h2 class="anchored" data-anchor-id="el-flujo-completo">🗺️ El flujo completo</h2>

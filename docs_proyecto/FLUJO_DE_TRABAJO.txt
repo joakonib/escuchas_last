@@ -297,6 +297,11 @@ CRITERIOS DE DISEÑO (se aplican en cada cambio)
     mensual, las letras y la metodología. Cada página nueva se suma a la barra (navegacion() en R/visual.R).
   - El reporte principal muestra solo lo esencial; los detalles técnicos
     (indicadores de modelos, comparaciones) van en la metodología, enlazados.
+  - Resumen + plegables: cada sección parte con su idea principal ("En
+    corto", vector en_corto del reporte general, que también alimenta el mapa
+    de arriba); la teoría va en recuadros cerrados ("La teoría detrás") y lo
+    más técnico en un "Ver más" cerrado. Todo análisis nuevo entra como
+    pestaña o dentro de un plegable, nunca alargando la página a la vista.
   - Metodología: contenido por etapas en pestañas, no en cuadros apretados.
   - Gráficos estáticos (PNG): título y subtítulo como texto HTML encima, nunca
     dentro de la imagen (se cortan y en el celular quedan diminutos).
@@ -351,8 +356,6 @@ PENDIENTES / PRÓXIMOS PASOS
     input/letras_por_revisar.xlsx. Letras.com, Genius y el buscador de
     Bandcamp bloquean las consultas por script (la página de cada banda en
     Bandcamp sí responde): buscar desde el navegador.
-  - Reportes más amigables: hay demasiada información en una sola página
-    (propuesta del 29-11-2026, pendiente de aprobar).
 
 
 HISTORIAL DE CAMBIOS DEL FLUJO
@@ -529,3 +532,12 @@ HISTORIAL DE CAMBIOS DEL FLUJO
               raíz; ciro() y la galería usan la ruta completa de cada imagen para
               que Quarto la encuentre desde reportes_qmd/. Los renders dejan los
               HTML en reportes_qmd/ y de ahí se copian a docs/.
+  30-11-2026  Reporte general más amigable (Joaquín eligió "resumen + plegables"):
+              mapa arriba con una tarjeta por sección, "En corto" bajo cada
+              título (en_corto, chunk mapa-reporte), "En pocas palabras" con el
+              primer párrafo a la vista, los 26 recuadros de teoría y el
+              laboratorio plegados, y encabezados plegables accesibles con
+              teclado. Tres análisis nuevos: predictibilidad de las sesiones
+              (entropía condicional y cadena de Markov), descubrimientos a igual
+              esfuerzo (rarefacción de Hurlbert) y tendencia, estaciones y
+              pronóstico (STL y Holt-Winters frente a reglas simples).

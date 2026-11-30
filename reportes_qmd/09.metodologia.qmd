@@ -296,6 +296,40 @@ que se usa como peso de la unión. Las comunidades se obtienen con el método de
 
 **Limitaciones.** Louvain puede dar comunidades levemente distintas en cada corrida (se fija la semilla); los artistas con pocas escuchas quedan fuera.
 
+#### 🎲 Predictibilidad de las sesiones (Markov y entropía)
+
+::: {.callout-note appearance="simple" icon="false"}
+**En simple.** Se mide cuánto ayuda saber qué artista está sonando para adivinar el siguiente, y se prueba un modelo que intenta adivinarlo con lo aprendido en los años anteriores.
+:::
+
+**En detalle.** Se toman las escuchas seguidas dentro de una misma sesión (30 minutos sin música la cortan) como transiciones de un artista $a$ a uno $b$. Para cada año se calcula la entropía de Shannon (1948) del próximo artista, $H(B) = -\sum_b p(b)\log_2 p(b)$, y la entropía condicional al artista anterior,
+$$H(B \mid A) = -\sum_{a,b} p(a,b)\,\log_2 p(b \mid a),$$
+y la reducción de incertidumbre es $1 - H(B \mid A)/H(B)$. Para la prueba, una cadena de Markov de primer orden predice como próximo artista el sucesor más frecuente del actual según los años anteriores (si el artista no tiene historia, predice que sigue el mismo), y se compara con dos reglas simples: repetir el artista y elegir siempre el más escuchado. Se informa aparte el acierto cuando sí hubo cambio de artista. La idea sigue a Song, Qu, Blumm y Barabási (2010), que midieron así los límites de la predictibilidad de los desplazamientos humanos.
+
+**Limitaciones.** La entropía estimada con frecuencias se subestima cuando hay muchas transiciones raras, por lo cual la reducción de incertidumbre es optimista en años con pocas escuchas. Parte de las transiciones viene de la reproducción automática.
+
+#### 🌿 Descubrir a igual esfuerzo (rarefacción)
+
+::: {.callout-note appearance="simple" icon="false"}
+**En simple.** Como en un año con muchas escuchas es más fácil toparse con artistas nuevos, se calcula cuántos habría descubierto cada año si todos hubieran tenido la misma cantidad de escuchas.
+:::
+
+**En detalle.** Rarefacción de Hurlbert (1971), tomada de la ecología (Sanders, 1968; Gotelli y Colwell, 2001). Si un año tiene $N$ escuchas y el artista $i$ aporta $N_i$, la probabilidad de que aparezca en una muestra al azar de $n$ escuchas sin reposición es
+$$1 - \binom{N - N_i}{n} \Big/ \binom{N}{n},$$
+y la suma sobre los artistas da los artistas esperados. Se suma solo sobre los artistas descubiertos ese año para obtener los nuevos a igual esfuerzo. El tamaño común $n$ es el del año completo con menos escuchas (el primero y el actual están incompletos y no cuentan para fijarlo). Los coeficientes se calculan en escala logarítmica (`lchoose`) para evitar desbordes.
+
+**Limitaciones.** La rarefacción descarta información de los años con más escuchas y supone que las escuchas son intercambiables dentro del año, aunque en realidad llegan en rachas.
+
+#### 📉 Tendencia, estaciones y pronóstico (STL y Holt-Winters)
+
+::: {.callout-note appearance="simple" icon="false"}
+**En simple.** Se separa la serie de escuchas mensuales en su tendencia de largo plazo, su patrón por mes del año y lo que sobra, y se prueba qué método pronostica mejor los meses siguientes.
+:::
+
+**En detalle.** Descomposición STL (Cleveland y otros, 1990; `stats::stl`) con estacionalidad periódica y ajuste robusto, sobre los meses completos; los meses sin registro se completan por interpolación lineal solo para este cálculo. La fuerza de cada componente sigue a Wang, Smith y Hyndman (2006): $F = \max\{0,\ 1 - \operatorname{Var}(R)/\operatorname{Var}(X + R)\}$, donde $R$ es el resto y $X$ la tendencia o la estacionalidad. Para el pronóstico se esconden los últimos 12 meses y se comparan tres métodos con el error porcentual absoluto medio: Holt-Winters aditivo sobre el logaritmo de las escuchas (`stats::HoltWinters`), repetir el mismo mes del año anterior y el promedio de los últimos 12 meses. El reporte informa el pronóstico del método con menor error.
+
+**Limitaciones.** Con una sola prueba de 12 meses, el ranking de métodos puede cambiar de una corrida a otra; además, ningún método anticipa cambios de vida como un trabajo nuevo.
+
 :::
 
 ## 📝 El reporte de letras {#letras}

@@ -172,7 +172,57 @@ if (tiene_tags) {
 }
 ```
 
-## 🎸 Mi perfil musical
+```{r}
+#| label: mapa-reporte
+# Idea principal de cada sección: se muestra en el mapa de arriba y como "En corto" bajo cada título.
+# Solo usa cifras ya calculadas (cf); el resto es interpretación que se revisa en cada corrida
+en_corto <- c(
+  perfil = paste0("El post-punk es mi género principal (", pct(cf$pp_total %||% NA), " de las escuchas), seguido por una familia amplia de metal, y un "
+                  ,pct(cf$chile %||% NA), " de lo que escucho con país identificado es chileno.")
+  ,generos = "Dentro de una sesión suelo quedarme en la misma familia de géneros, bastante más de lo que se esperaría por azar."
+  ,nicho = "Escucho sobre todo artistas conocidos pero no masivos, con escena propia, lejos del mainstream sin ser secretos."
+  ,huella = "En algunas bandas chilenas pequeñas, una parte visible de todas sus reproducciones en Last.fm corresponde a mí."
+  ,tiempo = "Cuánto escucho cambia con las etapas de mi vida más que con los meses del año, por lo cual ningún modelo le gana al promedio reciente."
+  ,ritmo = "Escucho en horario de oficina y todavía bastante en formato de disco, mientras que mis saltos de un artista a otro son casi imposibles de adivinar."
+  ,artistas = "Mis artistas forman comunidades según con quién comparten sesión, las cuales no calzan del todo con los géneros."
+  ,explorar = "Pasé de un gusto especializado en metal a uno omnívoro, aunque a igual cantidad de escuchas hoy descubro menos artistas que antes."
+  ,genealogia = "La mayoría de mis descubrimientos llegó de la mano de otro artista que sonaba poco antes."
+  ,momentos = "Cómo cambia lo que escucho según el momento del día, la estación del año y la pandemia."
+  ,animo = "Mi música cae en el cuadrante tenso y oscuro, con valencia negativa y energía alta."
+  ,clima = "El clima casi no se relaciona con lo que escucho, ya que mi música sigue más la rutina que el ambiente."
+  ,eras = "Del metal clásico pasé al post-punk en 2018, el cual sigue mandando aunque va cambiando de compañía."
+  ,laboratorio = "Otras técnicas confirman que mi gusto avanzó por etapas, que un artista suele acompañarme por más de una década y que una máquina adivina cuándo escucho solo algo mejor que el azar."
+  ,letras = "Cerca de un tercio de lo que escucho con letra está en español, y los temas de las letras se reparten sin que ninguno domine."
+  ,psico = "Una lectura lúdica de lo que dice la investigación sobre gustos intensos como los míos."
+  ,obsesiones = "Cuando un artista entra a mi vida tiende a quedarse por años, y cuando se va, el adiós suele venir de a poco."
+  ,hitos = "Las canciones que marcaron cada cifra redonda en el conteo de mis escuchas."
+  ,explorador = "Todos los artistas con al menos 20 escuchas, para buscar y ordenar."
+)
+titulos_mapa <- c(perfil = "🎸 Mi perfil musical", generos = "🔀 De un género a otro", nicho = "🕯️ ¿Qué tan de nicho?"
+                  ,huella = "🌍 Mi huella en el mundo", tiempo = "📈 La línea de tiempo", ritmo = "⏰ Mi ritmo"
+                  ,artistas = "🌟 Mis artistas", explorar = "🔍 Explorar o volver", genealogia = "🌳 Genealogía"
+                  ,momentos = "🌦️ Momentos", animo = "🎭 Mi ánimo musical", clima = "🌧️ La música y el clima"
+                  ,eras = "🗺️ Mis eras musicales", laboratorio = "🧪 Laboratorio", letras = "📝 Lo que dicen mis canciones"
+                  ,psico = "🧠 Lectura psicológica", obsesiones = "🔁 Obsesiones y olvidos", hitos = "🏁 Hitos"
+                  ,explorador = "🗂️ Explorador de artistas")
+tagList(
+  div(class = "tabla-titulo", "El reporte en una mirada")
+  ,div(class = "tabla-subtitulo", "La idea principal de cada sección. Toca una tarjeta para ir a ella; los detalles y la teoría están a un clic dentro de cada una.")
+  ,htmltools::tags$nav(class = "mapa", `aria-label` = "Secciones del reporte"
+            ,lapply(names(titulos_mapa), function(k) {
+              htmltools::tags$a(href = paste0("#", k)
+                ,htmltools::tags$span(class = "mapa-titulo", titulos_mapa[[k]])
+                ,htmltools::tags$span(class = "mapa-texto", en_corto[[k]]))
+            }))
+)
+```
+
+
+## 🎸 Mi perfil musical {#perfil}
+
+::: {.en-corto}
+`r en_corto[["perfil"]]`
+:::
 
 ::: {.callout-note appearance="simple" icon="false"}
 ## En pocas palabras
@@ -181,6 +231,9 @@ if (tiene_tags) {
 
 `r as.character(ciro("natural", "ciro-lateral"))`Respecto a lo que escucho, el género con mayor peso corresponde al post-punk, con un `r pct(cf$pp_total)` de mis escuchas, seguido por una familia completa de metal que va desde el heavy hasta el black, el sludge, el thrash, el death, el stoner y el doom. Asimismo, el post-hardcore tiene una presencia importante y el hip-hop comienza a asomar, mientras que la mayor parte de mi música corresponde a géneros intensos, tal como se revisa en la lectura psicológica.
 
+<details class="seguir">
+<summary>Seguir leyendo</summary>
+
 En cuanto a la evolución, entre 2013 y 2015 predominaban el metal y el hardcore, con artistas como Black Sabbath, Type O Negative y Godflesh, y con el punk de Attaque 77 de por medio. El post-punk, que en 2013 no tenía presencia alguna, alcanzó su punto más alto en `r cf$pp_peak_anio` con un `r pct(cf$pp_peak)` de mis escuchas y actualmente se ubica en torno al `r pct(cf$pp_hoy)`, lo cual se explica en gran medida por la ola británica e irlandesa. En este sentido, IDLES fue mi artista del año en `r cf$idles` ocasiones, seguido por Fontaines D.C. y Black Country, New Road. Durante los últimos dos años mi escucha se abrió hacia lo más melódico, tal como lo muestra La Brígida Orquesta, que fue mi artista de 2025.
 
 Por otro lado, mi escucha es bastante local, ya que el `r pct(cf$chile)` de las escuchas de artistas con país identificado corresponde a artistas chilenos, cifra que sube a un `r pct(cf$cono)` si se suma Argentina. Mi artista número uno de todos los tiempos es Tenemos Explosivos, que está presente en los `r cf$anios` años del historial, y dentro de la escena local lo acompañan La Brígida Orquesta, Macha y el Bloque Depresivo, Fiskales Ad-Hok, Yajaira y Los Tres.
@@ -188,6 +241,8 @@ Por otro lado, mi escucha es bastante local, ya que el `r pct(cf$chile)` de las 
 Actualmente tiendo más a volver a lo conocido que a explorar, dado que solo un `r pct(cf$nuevos)` de mis escuchas del último año fue a artistas nuevos. Asimismo, el artista típico que escucho tiene unos `r cf$oyentes` mil oyentes en Last.fm, lo cual está bastante lejos de los millones que tiene un artista masivo. Dentro de las joyas escondidas, con menos de 10 mil oyentes, se encuentran Yajaira, Asamblea Internacional del Fuego y Agriculture.
 
 Finalmente, el patrón horario corresponde a uno de oficina, ya que escucho principalmente de lunes a viernes entre las 9 y las 18 horas, mientras que los fines de semana solo suman un `r pct(cf$finde)` de las escuchas.
+</details>
+
 :::
 
 ::: {.panel-tabset}
@@ -252,7 +307,11 @@ div(class = "grafico"
 
 :::
 
-## 🔀 De un género a otro
+## 🔀 De un género a otro {#generos}
+
+::: {.en-corto}
+`r en_corto[["generos"]]`
+:::
 
 `r as.character(ciro("hardcore", "ciro-lateral"))`Dentro de una misma sesión analicé qué familia de género suena inmediatamente después de otra, considerando solo los cambios de artista. Cada cruce se compara con lo esperado si las transiciones ocurrieran al azar según cuánto escucho cada familia, por lo cual un valor sobre 1 indica que ese paso ocurre más de lo esperado.
 
@@ -312,7 +371,11 @@ lejos <- slice_min(cruces, veces, n = 1, with_ties = FALSE)
 **¿Qué me dice?** `r if (exists("mismo")) paste0("El ", pct(mismo), " de los cambios de artista se mantiene dentro de la misma familia, frente a un ", pct(mismo_esp), " esperado por azar, lo cual indica que tiendo a armar sesiones relativamente coherentes. Respecto a los cruces entre familias, el más marcado va de ", puente$desde, " a ", puente$hacia, ", con ", veces_txt(puente$veces), " veces lo esperado, mientras que el menos frecuente va de ", lejos$desde, " a ", lejos$hacia, ", con ", veces_txt(lejos$veces), " veces. Cabe señalar que parte de estas secuencias responde a la reproducción automática o a playlists, por lo cual no todas son decisiones propias.") else "—"`
 :::
 
-## 🕯️ ¿Qué tan de nicho es lo que escucho?
+## 🕯️ ¿Qué tan de nicho es lo que escucho? {#nicho}
+
+::: {.en-corto}
+`r en_corto[["nicho"]]`
+:::
 
 ::: {.panel-tabset}
 
@@ -462,7 +525,11 @@ music <- escuchas %>%
          ,dimension = factor(dimension, levels = names(dimensiones)))
 ```
 
-## 🌍 Mi huella en el mundo
+## 🌍 Mi huella en el mundo {#huella}
+
+::: {.en-corto}
+`r en_corto[["huella"]]`
+:::
 
 `r as.character(ciro("mundo", "ciro-lateral"))`Last.fm informa cuántas reproducciones y oyentes tiene cada artista entre todos sus usuarios, lo cual permite evaluar qué tan grande es mi presencia dentro de su público. Cabe señalar que estas cifras consideran solo a quienes usan Last.fm y que el promedio por oyente incluye a quienes escucharon al artista una sola vez, por lo cual tiende a ser bajo.
 
@@ -505,7 +572,11 @@ tagList(
 **¿Qué me dice?** `r if (exists("huella")) paste0("El artista en que más pesan mis escuchas es ", mi_parte$artista[1], ", ya que un ", por_mil(mi_parte$parte[1]), " de todas sus reproducciones en Last.fm corresponde a mí. Respecto a la comparación con el oyente promedio, ", mas_que_nadie$artista[1], " es el caso más marcado, con ", round(mas_que_nadie$veces_fan[1]), " veces su promedio por oyente, mientras que entre los artistas con más de un millón de oyentes destaca ", masivo_fan$artista[1], ", con ", round(masivo_fan$veces_fan[1]), " veces. Lo cual da cuenta de que mi escucha, además de estar concentrada en escenas pequeñas, es bastante intensa dentro de ellas.") else "—"`
 :::
 
-## 📈 La línea de tiempo
+## 📈 La línea de tiempo {#tiempo}
+
+::: {.en-corto}
+`r en_corto[["tiempo"]]`
+:::
 
 `r as.character(ciro("eras", "ciro-lateral"))`Mis escuchas mes a mes y año a año, desde el primer registro en Last.fm. Los meses en gris claro son los que el *scrobbler* no alcanzó a registrar.
 
@@ -574,9 +645,87 @@ p <- escuchas %>%
 interactivo(p)
 ```
 
+#### Tendencia y estaciones
+
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+La descomposición STL (Cleveland y otros, 1990) separa una serie en tres partes: la tendencia, que muestra hacia dónde va en el largo plazo; la estacionalidad, que se repite cada año en los mismos meses, y un resto que no sigue ninguno de los dos patrones. A partir de ella, Wang, Smith y Hyndman (2006) proponen medir la fuerza de cada parte entre 0 y 1, según cuánto de la variación explica frente al resto. Para pronosticar se comparan tres métodos en los últimos doce meses, que se esconden al modelo, es decir, Holt-Winters, que extrapola la tendencia y las estaciones, repetir el mismo mes del año anterior y usar el promedio del último año.
 :::
 
-## ⏰ Mi ritmo
+```{r}
+#| label: tendencia-estaciones
+#| fig-height: 4.5
+# Descomposición STL de las escuchas mensuales (sin el primer ni el último mes, incompletos).
+# Los meses sin registro se completan por interpolación lineal solo para descomponer y pronosticar
+mensual_ts <- escuchas %>% count(mes) %>%
+  complete(mes = seq(min(mes), max(mes), by = "month"), fill = list(n = 0L)) %>%
+  filter(mes > min(mes), mes < max(mes)) %>%
+  mutate(hueco = n < 0.1 * habitual)
+y_ts <- replace(as.numeric(mensual_ts$n), mensual_ts$hueco, NA)
+y_ts <- approx(seq_along(y_ts), y_ts, seq_along(y_ts), rule = 2)$y
+serie_mes <- ts(y_ts, start = c(year(min(mensual_ts$mes)), month(min(mensual_ts$mes))), frequency = 12)
+stl_mes <- stl(serie_mes, s.window = "periodic", robust = TRUE)
+comp_mes <- as_tibble(unclass(stl_mes$time.series)) %>% mutate(mes = mensual_ts$mes, n = mensual_ts$n)
+
+#### fuerza de la tendencia y de la estacionalidad (Wang, Smith y Hyndman, 2006): 0 = nada, 1 = todo
+fuerza <- function(parte) max(0, 1 - var(comp_mes$remainder) / var(parte + comp_mes$remainder))
+f_tendencia <- fuerza(comp_mes$trend)
+f_estacion  <- fuerza(comp_mes$seasonal)
+nombres_meses <- c("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto"
+              ,"septiembre", "octubre", "noviembre", "diciembre")
+perfil_est <- comp_mes %>% mutate(m = month(mes)) %>% distinct(m, .keep_all = TRUE) %>% arrange(m)
+mes_alto <- nombres_meses[perfil_est$m[which.max(perfil_est$seasonal)]]
+mes_bajo <- nombres_meses[perfil_est$m[which.min(perfil_est$seasonal)]]
+
+#### validación: se esconden los últimos 12 meses y se comparan tres pronósticos (error porcentual medio)
+k_prueba <- 12
+entrena <- head(y_ts, -k_prueba)
+real <- tail(y_ts, k_prueba)
+serie_entrena <- ts(entrena, start = start(serie_mes), frequency = 12)
+pronosticos <- list(
+  "Holt-Winters" = function(x) expm1(as.numeric(predict(HoltWinters(log1p(x), seasonal = "additive"), k_prueba)))
+  ,"Mismo mes del año anterior" = function(x) head(tail(as.numeric(x), 12), k_prueba)
+  ,"Promedio del último año" = function(x) rep(mean(tail(as.numeric(x), 12)), k_prueba)
+)
+validacion <- imap_dfr(pronosticos, function(f, metodo) {
+  tibble(metodo = metodo, error = mean(abs(f(serie_entrena) - real) / real))
+}) %>% arrange(error)
+mejor_metodo <- validacion$metodo[1]
+proximo <- pronosticos[[mejor_metodo]](serie_mes)[1]
+
+p <- ggplot(comp_mes, aes(mes)) +
+  geom_col(aes(y = n, text = paste0("<b>", format(mes, "%m-%Y"), "</b><br>", miles(n), " escuchas"))
+           ,fill = "#cfcec9", width = 25) +
+  geom_line(aes(y = trend, group = 1
+                ,text = paste0("<b>", format(mes, "%m-%Y"), "</b><br>Tendencia: ", miles(round(trend)), " escuchas al mes"))
+            ,color = verde, linewidth = 1.1) +
+  scale_y_continuous(labels = miles, expand = expansion(mult = c(0, 0.05))) +
+  labs(title = "La tendencia de mis escuchas"
+       ,subtitle = "Barras grises: escuchas de cada mes. Línea verde: tendencia de largo plazo según la descomposición STL"
+       ,x = NULL, y = NULL)
+interactivo(p)
+```
+
+```{r}
+#| label: tendencia-validacion
+tabla(validacion, titulo = "¿Qué método pronostica mejor?"
+      ,subtitulo = paste0("Error porcentual medio al pronosticar los últimos ", k_prueba, " meses, que el modelo no vio")
+      ,columnas = list(
+        metodo = colDef(name = "Método")
+        ,error = colDef(name = "Error medio", format = colFormat(percent = TRUE, digits = 0))
+      ))
+```
+
+::: {.callout-note appearance="simple" icon="false"}
+**¿Qué me dice?** La fuerza de la tendencia es de `r coma(f_tendencia)`, mientras que la de la estacionalidad es de apenas `r coma(f_estacion)`, lo cual indica que cuánto escucho depende mucho más de la etapa en que estoy que del mes del año. Aun así, el patrón estacional se alcanza a reconocer, ya que el mes que más sube es `r mes_alto` y el que más baja, `r mes_bajo`. Respecto al pronóstico, el método con menor error corresponde a «`r mejor_metodo`», con un `r pct(validacion$error[1])` de error medio frente a un `r pct(validacion$error[nrow(validacion)])` del peor, por lo cual para los próximos meses lo más razonable es esperar unas `r miles(round(proximo, -2))` escuchas mensuales. Cabe tener en consideración que, dado que la estacionalidad es débil, los cambios grandes vienen de cambios en mi vida, como un trabajo nuevo o la pandemia, los cuales ningún modelo puede anticipar.
+:::
+
+:::
+
+## ⏰ Mi ritmo {#ritmo}
+
+::: {.en-corto}
+`r en_corto[["ritmo"]]`
+:::
 
 ::: {.panel-tabset}
 
@@ -721,9 +870,75 @@ tabla(discos_seguidos, titulo = "Los discos que más veces puse de corrido"
 **¿Qué me dice?** El `r pct(disco_total)` de mis escuchas ocurre dentro de un disco, por lo cual sigo escuchando bastante en formato de álbum. Respecto a su evolución, el punto más alto se observa en `r disco_anio$anio[which.max(disco_anio$share)]` con un `r pct(max(disco_anio$share))`, mientras que el más bajo corresponde a `r disco_anio$anio[which.min(disco_anio$share)]` con un `r pct(min(disco_anio$share))`.
 :::
 
+#### ¿Qué tan predecible soy?
+
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+La entropía de Shannon (1948) mide la incertidumbre de una elección en bits, mientras que la entropía condicional mide cuánta incertidumbre queda cuando ya se sabe lo que pasó antes. Con esta idea, Song, Qu, Blumm y Barabási (2010) mostraron que los desplazamientos de las personas son predecibles en torno a un 93%, pese a parecer erráticos. Aquí se aplica lo mismo a mis sesiones, con una cadena de Markov de primer orden, es decir, el próximo artista se adivina según el que está sonando, y para cada año el modelo solo aprende de los años anteriores.
 :::
 
-## 🌟 Mis artistas
+```{r}
+#| label: predecible
+#| fig-height: 4.2
+# Transiciones entre escuchas seguidas de una misma sesión (más de 30 minutos sin escuchar la corta)
+trans_sesion <- escuchas %>%
+  mutate(sesion = cumsum(c(TRUE, diff(uts) > 1800))) %>%
+  group_by(sesion) %>%
+  mutate(desde = lag(artista)) %>%
+  ungroup() %>%
+  filter(!is.na(desde)) %>%
+  select(anio, desde, hacia = artista)
+
+#### entropía de quién suena (sin saber nada) y condicional a quién sonaba antes, en bits
+entropia <- function(p) -sum(p * log2(p))
+incertidumbre <- trans_sesion %>%
+  group_by(anio) %>%
+  group_modify(function(d, k) {
+    condicional <- d %>% count(desde, hacia) %>% group_by(desde) %>% mutate(p = n / sum(n)) %>% ungroup() %>%
+      summarise(h = -sum(n / sum(n) * log2(p))) %>% pull(h)
+    tibble(h_total = entropia(prop.table(table(d$hacia))), h_cond = condicional, n_trans = nrow(d))
+  }) %>%
+  ungroup() %>%
+  mutate(reduccion = 1 - h_cond / h_total)
+
+#### prueba honesta: cada año se predice con lo aprendido en los años anteriores
+anios_markov <- sort(unique(trans_sesion$anio))[-1]
+acierto_markov <- map_dfr(anios_markov, function(a) {
+  siguiente <- trans_sesion %>% filter(anio < a) %>% count(desde, hacia) %>% group_by(desde) %>%
+    slice_max(n, n = 1, with_ties = FALSE) %>% ungroup() %>% select(desde, prediccion = hacia)
+  prueba <- trans_sesion %>% filter(anio == a) %>% left_join(siguiente, by = "desde") %>%
+    mutate(prediccion = coalesce(prediccion, desde), acierta = prediccion == hacia, cambia = desde != hacia)
+  tibble(anio = a, markov = mean(prueba$acierta), repetir = mean(!prueba$cambia)
+         ,al_cambiar = mean(prueba$acierta[prueba$cambia]), cambios = mean(prueba$cambia))
+})
+global_markov <- acierto_markov %>% summarise(across(c(markov, repetir, al_cambiar, cambios), mean))
+mas_predecible   <- slice_max(incertidumbre, reduccion, n = 1, with_ties = FALSE)
+menos_predecible <- slice_min(incertidumbre, reduccion, n = 1, with_ties = FALSE)
+
+p <- ggplot(incertidumbre, aes(anio, reduccion, group = 1
+                               ,text = paste0("<b>", anio, "</b><br>Saber quién sonaba antes quita el ", pct(reduccion)
+                                              ," de la incertidumbre<br>", miles(n_trans), " transiciones"))) +
+  geom_line(color = verde, linewidth = 1) +
+  geom_point(aes(color = anio %in% c(mas_predecible$anio, menos_predecible$anio)), size = 2.6) +
+  scale_color_manual(values = c(`TRUE` = verde, `FALSE` = principal), guide = "none") +
+  scale_y_continuous(labels = pct) +
+  scale_x_continuous(breaks = incertidumbre$anio, labels = anio_corto) +
+  labs(title = "¿Cuánto ayuda saber qué sonaba antes?"
+       ,subtitle = "% de la incertidumbre sobre el próximo artista que desaparece al conocer el anterior (entropía condicional)"
+       ,x = NULL, y = NULL)
+interactivo(p)
+```
+
+::: {.callout-note appearance="simple" icon="false"}
+**¿Qué me dice?** Saber qué artista está sonando quita entre un `r pct(min(incertidumbre$reduccion))` y un `r pct(max(incertidumbre$reduccion))` de la incertidumbre sobre el que viene, lo cual indica que mis sesiones son bastante predecibles, aunque buena parte se explica porque suelo seguir con el mismo artista, tal como se vio en el formato de disco. En este sentido, la cadena de Markov acierta el próximo artista en un `r pct(global_markov$markov)` de los casos, cifra `r if (global_markov$markov < global_markov$repetir) "incluso algo menor que el" else "muy cercana al"` `r pct(global_markov$repetir)` que se obtiene con solo apostar a que sigue el mismo, lo cual indica que el historial no agrega mucho a esa regla simple. Por otro lado, cuando sí cambio de artista (un `r pct(global_markov$cambios)` de las veces), el modelo acierta apenas un `r pct(global_markov$al_cambiar)`, por lo cual los saltos de un artista a otro son prácticamente imposibles de adivinar. Respecto a los años, el más predecible fue `r mas_predecible$anio` y el menos predecible, `r menos_predecible$anio`. Cabe señalar que parte de los cambios responde a la reproducción automática o a playlists, por lo cual no todos son decisiones propias.
+:::
+
+:::
+
+## 🌟 Mis artistas {#artistas}
+
+::: {.en-corto}
+`r en_corto[["artistas"]]`
+:::
 
 `r as.character(ciro("fan", "ciro-lateral"))`Mis artistas, discos y canciones más escuchados, en total y año a año.
 
@@ -897,7 +1112,11 @@ tabla(select(nombre_com, nombre, artistas, ejemplos), titulo = "Las comunidades 
 
 :::
 
-## 🔍 Explorar o volver a lo conocido
+## 🔍 Explorar o volver a lo conocido {#explorar}
+
+::: {.en-corto}
+`r en_corto[["explorar"]]`
+:::
 
 ::: {.panel-tabset}
 
@@ -1066,9 +1285,63 @@ nuevo_ini <- first(nuevo_anual); nuevo_fin <- last(nuevo_anual)
 
 **¿Qué me dice?** En `r nuevo_ini$anio` las canciones que escuchaba por primera vez eran en promedio el `r pct(nuevo_ini$nuevas)` de cada sesión, mientras que en `r nuevo_fin$anio` bajaron al `r pct(nuevo_fin$nuevas)`, y el `r pct(nuevo_fin$sin_nuevo)` de mis sesiones de ese año no tuvo ninguna canción nueva. Respecto al orden, lo nuevo aparece algo más hacia el final de la sesión (`r pct(nuevo_tercio$nuevas[nuevo_tercio$tercio == "final"])` de canciones nuevas en el último tercio frente a `r pct(nuevo_tercio$nuevas[nuevo_tercio$tercio == "inicio"])` en el primero), lo cual podría indicar que suelo partir con lo conocido y después me doy espacio para probar. Cabe tener en consideración que una canción cuenta como nueva solo la primera vez que la escucho, por lo cual con los años es esperable que la proporción baje a medida que crece lo que ya conozco, y parte de la caída se explica por eso.
 
+#### Descubrir a igual esfuerzo
+
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+En ecología, cuántas especies distintas aparecen en un bosque depende de cuánto se busca, ya que quien muestrea el doble encuentra más especies sin que el bosque sea más diverso. La rarefacción (Sanders, 1968; Hurlbert, 1971; Gotelli y Colwell, 2001) resuelve este problema al calcular cuántas especies se esperarían en una muestra del mismo tamaño para todos. Aquí las especies son los artistas y el esfuerzo de muestreo son mis escuchas, de modo que cada año se compara como si hubiera escuchado lo mismo que en el año completo con menos escuchas.
 :::
 
-## 🌳 Genealogía de mis descubrimientos
+```{r}
+#| label: rarefaccion
+#| fig-height: 4.2
+# Rarefacción de Hurlbert: probabilidad de que cada artista aparezca en n escuchas tomadas al azar
+# de su año, sin reposición: 1 - C(N - N_i, n) / C(N, n). La suma da los artistas esperados
+prob_aparece <- function(conteos, n) {
+  N <- sum(conteos)
+  1 - exp(lchoose(N - conteos, n) - lchoose(N, n))
+}
+art_anio_rare <- escuchas %>% count(anio, artista) %>% left_join(primer_anio, by = "artista")
+#### tamaño común: el año completo con menos escuchas (el primero y el actual están incompletos)
+n_comun <- art_anio_rare %>% group_by(anio) %>% summarise(n = sum(n)) %>%
+  filter(anio > min(anio), anio < max(anio)) %>% pull(n) %>% min()
+rarefaccion <- art_anio_rare %>%
+  group_by(anio) %>%
+  filter(sum(n) >= n_comun) %>%
+  summarise(nuevos = sum(anio_desc == anio)
+            ,nuevos_igual = sum(prob_aparece(n, n_comun)[anio_desc == anio])
+            ,artistas_igual = sum(prob_aparece(n, n_comun))) %>%
+  ungroup()
+pico_rare <- slice_max(rarefaccion, nuevos_igual, n = 1, with_ties = FALSE)
+ultimos_rare <- filter(rarefaccion, anio >= max(anio) - 2)
+
+graf_rare <- rarefaccion %>%
+  select(anio, `Artistas nuevos (conteo directo)` = nuevos, `Artistas nuevos a igual esfuerzo` = nuevos_igual) %>%
+  pivot_longer(-anio, names_to = "medida", values_to = "valor")
+p <- ggplot(graf_rare, aes(anio, valor, color = medida, group = medida
+                           ,text = paste0("<b>", anio, "</b><br>", medida, ": ", miles(round(valor))))) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2.2) +
+  scale_color_manual(values = c(principal, verde), name = NULL) +
+  scale_y_continuous(labels = miles, limits = c(0, NA)) +
+  scale_x_continuous(breaks = rarefaccion$anio, labels = anio_corto) +
+  labs(title = "¿Cuántos artistas descubro de verdad?"
+       ,subtitle = paste0("Artistas escuchados por primera vez cada año, contados directo y en ", miles(n_comun)
+                          ," escuchas tomadas al azar de cada año (rarefacción)")
+       ,x = NULL, y = NULL)
+interactivo(p)
+```
+
+::: {.callout-note appearance="simple" icon="false"}
+**¿Qué me dice?** Al comparar todos los años con el mismo esfuerzo, es decir, con `r miles(n_comun)` escuchas cada uno, el año en que más artistas descubrí fue `r pico_rare$anio`, con unos `r miles(round(pico_rare$nuevos_igual))` artistas nuevos, mientras que en los últimos tres años la cifra se ubica entre `r miles(round(min(ultimos_rare$nuevos_igual)))` y `r miles(round(max(ultimos_rare$nuevos_igual)))`. Lo cual, en otras palabras, señala que parte de los muchos descubrimientos de los años recientes se explica porque escucho más y no porque explore más, ya que a igual cantidad de escuchas hoy descubro menos que en mis años más exploradores. Esto hace sentido con lo visto dentro de cada sesión, en donde las canciones nuevas también fueron bajando. Cabe tener en consideración que el año en curso todavía no termina, por lo cual su valor podría cambiar.
+:::
+
+:::
+
+## 🌳 Genealogía de mis descubrimientos {#genealogia}
+
+::: {.en-corto}
+`r en_corto[["genealogia"]]`
+:::
 
 Para cada artista que escuché al menos 20 veces busqué quién venía sonando durante las tres horas anteriores a su primera escucha, y consideré como padrino al que más sonó en esa ventana. De esta manera se puede armar una cadena de descubrimientos, aunque cabe señalar que se trata de una cercanía en el tiempo y no de una causa, ya que el modo aleatorio o una playlist también pueden poner a dos artistas uno detrás del otro.
 
@@ -1149,7 +1422,11 @@ tabla(tibble(artista = top_gen$artista
 **¿Qué me dice?** `r as.character(ciro("genealogia", "ciro-lateral"))`De los `r miles(nrow(genealogia))` artistas analizados, un `r pct(sin_padrino)` llegó sin que sonara otro artista durante las tres horas anteriores, lo cual corresponde a descubrimientos más bien directos. Respecto al resto, `r padrinos$padrino[1]` es quien más me ha llevado a otros artistas, con `r padrinos$ahijados[1]` ahijados directos. Asimismo, la cadena más larga tiene `r length(mas_largo)` eslabones y parte en `r mas_largo[1]`, para terminar en `r tail(mas_largo, 1)`.
 :::
 
-## 🌦️ Momentos
+## 🌦️ Momentos {#momentos}
+
+::: {.en-corto}
+`r en_corto[["momentos"]]`
+:::
 
 ::: {.panel-tabset}
 
@@ -1274,7 +1551,11 @@ tabla(pandemia, titulo = "Mi música en tres tiempos"
 
 :::
 
-## 🎭 Mi ánimo musical
+## 🎭 Mi ánimo musical {#animo}
+
+::: {.en-corto}
+`r en_corto[["animo"]]`
+:::
 
 `r as.character(ciro("neblina", "ciro-lateral"))`Esta sección presenta un análisis de sentimiento a partir de las etiquetas de ánimo que la comunidad de Last.fm asigna a cada artista ("melancholic", "aggressive", "happy", "chill", "dark", entre otras). Cada etiqueta se ubica en el [modelo circunflejo del afecto de Russell](https://doi.org/10.1037/h0077714), que considera la valencia (de triste a alegre) y la energía (de calma a intensidad). Luego, cada artista recibe el promedio de sus etiquetas, ponderado por su peso, y cada período el promedio de lo que escuché. Cabe señalar que se mide el ánimo de la *música* y no el mío, aunque podría decir algo de este.
 
@@ -1435,7 +1716,11 @@ interactivo(p)
 
 :::
 
-## 🌧️ La música y el clima
+## 🌧️ La música y el clima {#clima}
+
+::: {.en-corto}
+`r en_corto[["clima"]]`
+:::
 
 `r as.character(ciro("lluvia", "ciro-lateral"))`Crucé mis días de escucha con el clima diario de Santiago, obtenido desde [Open-Meteo](https://open-meteo.com), con el objetivo de evaluar si la lluvia o la temperatura se asocian a lo que escucho. Para que no se confunda con las estaciones, cada día se compara con el resto de su mismo mes y año, controlando además si es fin de semana.
 
@@ -1509,7 +1794,11 @@ medias_lluvia <- dias_clima %>% group_by(llovio) %>% summarise(valencia = mean(V
 **¿Qué me dice?** `r if (exists("efectos_clima")) paste0("Se analizaron ", miles(nrow(dias_clima)), " días, de los cuales ", medias_lluvia$n[medias_lluvia$llovio == 1], " tuvieron lluvia. Respecto a la valencia, un día con lluvia presenta una diferencia de ", efecto_txt("Valencia", "Día con lluvia"), " desviaciones estándar, mientras que 5 grados más de temperatura presentan una de ", efecto_txt("Valencia", "5 °C más"), ". En cuanto a la energía, la diferencia ante la lluvia es de ", efecto_txt("Energía", "Día con lluvia"), ", y en la cantidad de escuchas es de ", efecto_txt("Escuchas", "Día con lluvia"), ". ", if (con_efecto == 0) "Ninguno de estos intervalos excluye al cero, por lo cual el clima no parece tener relación con lo que escucho, lo cual es coherente con que mi música esté más ligada a la rutina que al ambiente." else "Cabe señalar que estas diferencias son de magnitud pequeña, por lo cual el clima explica solo una parte menor de lo que escucho.") else "—"`
 :::
 
-## 🗺️ Mis eras musicales
+## 🗺️ Mis eras musicales {#eras}
+
+::: {.en-corto}
+`r en_corto[["eras"]]`
+:::
 
 `r as.character(ciro("ozzy", "ciro-lateral"))`¿Mi gusto cambió de golpe o de a poco? Para responder esta pregunta ordené todos mis meses en fila, cada uno descrito por la mezcla de géneros que escuché, y utilicé un algoritmo que corta la fila en tramos donde los meses se parecen entre sí. Cada tramo corresponde a una era, es decir, una etapa con un sonido propio, con inicio y final, y cabe señalar que el propio algoritmo decidió cuántas eras hay.
 
@@ -1731,9 +2020,15 @@ interactivo(p)
 
 :::
 
-## 🧪 Laboratorio de clasificación
+## 🧪 Laboratorio de clasificación {#laboratorio}
+
+::: {.en-corto}
+`r en_corto[["laboratorio"]]`
+:::
 
 Cuatro técnicas de estadística y aprendizaje automático para mirar mis gustos desde otros ángulos. Cada una trae su teoría y lo que me dice.
+
+:::: {.callout-note .ver-mas appearance="simple" icon="false" collapse="true" title="🔬 Abrir el laboratorio: espacio de gustos, playlists ocultas, duración de un amor musical y predicción"}
 
 ::: {.panel-tabset}
 
@@ -2141,7 +2436,13 @@ texto_modelos <- paste0(
 
 :::
 
-## 📝 Lo que dicen mis canciones
+::::
+
+## 📝 Lo que dicen mis canciones {#letras}
+
+::: {.en-corto}
+`r en_corto[["letras"]]`
+:::
 
 `r as.character(ciro("letras", "ciro-lateral"))`Bajé las letras de mis canciones más escuchadas desde [LRCLIB](https://lrclib.net) y, cuando no estaban ahí, desde [lyrics.ovh](https://lyrics.ovh), dos bases abiertas de letras, para ver de qué hablan. Por derechos de autor aquí solo muestro palabras y temas agregados, nunca letras completas. Este apartado resume lo principal, mientras que el análisis a fondo, con las emociones, quién habla en las canciones, la riqueza del vocabulario y cómo cambió su significado con los años, se encuentra en [el reporte de letras](letras.html).
 
@@ -2535,7 +2836,11 @@ pan <- pandemia
 cf$intensa <- music$share[str_starts(as.character(music$dimension), "Intensa")]
 ```
 
-## 🧠 Lectura psicológica
+## 🧠 Lectura psicológica {#psico}
+
+::: {.en-corto}
+`r en_corto[["psico"]]`
+:::
 
 ::: {.callout-note appearance="simple" icon="false"}
 ## Lo que dice la investigación sobre gustos como los míos
@@ -2553,7 +2858,11 @@ Durante la pandemia escuché cerca de un tercio menos, con `r round(pan$por_dia[
 Finalmente, en `r cf$anios` años cambiaron los géneros, aunque Tenemos Explosivos estuvo presente todos los años y la escena local fue ganando espacio. Actualmente exploro poco, con un `r pct(cf$nuevos)` de escuchas a artistas nuevos, lo cual es coherente con datos de plataformas como Deezer, que sugieren que en promedio las personas dejan de buscar música nueva alrededor de los 30 años.
 :::
 
-## 🔁 Obsesiones y amores olvidados
+## 🔁 Obsesiones y amores olvidados {#obsesiones}
+
+::: {.en-corto}
+`r en_corto[["obsesiones"]]`
+:::
 
 ::: {.panel-tabset}
 
@@ -2814,7 +3123,11 @@ tabla(me_tocan, titulo = "Los que ya me tocan"
 
 :::
 
-## 🏁 Hitos
+## 🏁 Hitos {#hitos}
+
+::: {.en-corto}
+`r en_corto[["hitos"]]`
+:::
 
 `r as.character(ciro("colocolo", "ciro-lateral"))`Estas son las canciones que marcaron cada hito en el conteo total de mis escuchas, desde la primera hasta la más reciente de las cifras redondas.
 
@@ -2837,7 +3150,11 @@ tabla(tabla_hitos, titulo = "Escuchas que marcaron hitos"
       ))
 ```
 
-## 🗂️ Explorador de artistas
+## 🗂️ Explorador de artistas {#explorador}
+
+::: {.en-corto}
+`r en_corto[["explorador"]]`
+:::
 
 `r as.character(ciro("archivo", "ciro-lateral"))`Todos los artistas con al menos 20 escuchas. Se puede buscar y ordenar por cualquier columna.
 

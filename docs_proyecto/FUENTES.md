@@ -64,6 +64,9 @@ Se actualiza cada vez que se agrega una fuente nueva.
 | Matteson y James (2014), E-Divisive (`ecp`) | Puntos de cambio sobre los centroides mensuales de significado, comparados con las eras | Reporte de letras: deriva del significado |
 | Mantel (1967), *The detection of disease clustering and a generalized regression approach*, Cancer Research | Comparar dos matrices de similitud (letra y etiquetas) con la correlación de todos sus pares | Reporte de letras: artistas parecidos por letra y por sonido |
 | Regresión con efectos fijos (comparación dentro de cada artista) | Qué rasgos de la letra se asocian a escuchar más una canción, descontando el gusto por el artista | Reporte de letras: letras que enganchan |
+| Shannon (1948), *A Mathematical Theory of Communication*, Bell System Technical Journal; Song, Qu, Blumm y Barabási (2010), *Limits of Predictability in Human Mobility*, Science | Entropía y entropía condicional como medida de cuán predecible es una secuencia; cadena de Markov de primer orden | Reporte general: "¿Qué tan predecible soy?" (Mi ritmo) |
+| Sanders (1968), *Marine benthic diversity*, American Naturalist; Hurlbert (1971), *The nonconcept of species diversity*, Ecology; Gotelli y Colwell (2001), *Quantifying biodiversity*, Ecology Letters | Rarefacción: especies (artistas) esperadas en una muestra de igual tamaño | Reporte general: "Descubrir a igual esfuerzo" (Explorar o volver) |
+| Cleveland, Cleveland, McRae y Terpenning (1990), *STL: A Seasonal-Trend Decomposition Procedure Based on Loess*, Journal of Official Statistics; Wang, Smith y Hyndman (2006), *Characteristic-based clustering for time series data*, Data Mining and Knowledge Discovery; Holt (1957) y Winters (1960) | Descomposición en tendencia, estacionalidad y resto; fuerza de cada componente; pronóstico con suavizamiento exponencial | Reporte general: "Tendencia y estaciones" (La línea de tiempo) |
 
 ## Cruces
 
@@ -106,4 +109,4 @@ Se actualiza cada vez que se agrega una fuente nueva.
 | Fuente | Qué se toma | Dónde se usa |
 |---|---|---|
 | W3C, [WCAG 2.2](https://www.w3.org/TR/WCAG22/), aprobada como norma [ISO/IEC 40500:2025](https://www.w3.org/WAI/news/2025-10-21/wcag22-iso) | Nivel AA: contraste de texto 4,5:1 y de controles 3:1 (1.4.3, 1.4.11), texto alternativo en imágenes (1.1.1), reflujo sin deslizar de lado a 320 px (1.4.10), saltar al contenido (2.4.1), foco no tapado (2.4.11), controles de al menos 24×24 px (2.5.8), idioma de la página (3.1.1) | `assets/estilo.css`, `assets/saltar.html`, `R/visual.R`, portada y los tres reportes |
-| Guía de herramientas (`GUIA_HERRAMIENTAS.html`, local) | Herramientas y criterios del flujo de render: /dataviz, verificación de cifras antes de publicar, revisión de código, revisar en el navegador | Todo el flujo (ver `FLUJO_DE_TRABAJO.txt`) |
+| Guía de herramientas (`docs_proyecto/GUIA_HERRAMIENTAS.html`, local) | Herramientas y criterios del flujo de render: /dataviz, verificación de cifras antes de publicar, revisión de código, revisar en el navegador | Todo el flujo (ver `docs_proyecto/FLUJO_DE_TRABAJO.txt`) |

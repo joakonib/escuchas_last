@@ -736,3 +736,13 @@ img { max-width: 100%; height: auto; }
 @media (max-width: 640px) {
   .mapa { grid-template-columns: 1fr; }
 }
+
+/* "Seguir leyendo" dentro de "En pocas palabras" */
+details.seguir { margin-top: 4px; }
+details.seguir > summary {
+  cursor: pointer;
+  color: #27613a;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+details.seguir > summary:focus-visible { outline: 2px solid #2f7d4a; outline-offset: 2px; }
