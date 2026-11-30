@@ -5,7 +5,7 @@ que se ejecuta (actualizar.bat para el mensual automático; el script nocturno
 para las corridas completas con Claude). Si un paso está aquí y no en el flujo
 efectivo, o al revés, hay que corregirlo.
 
-Última actualización: 22-11-2026
+Última actualización: 29-11-2026
 
 
 WORKFLOW COMPLETO (MAPA RÁPIDO)
@@ -342,7 +342,14 @@ PENDIENTES / PRÓXIMOS PASOS
     cubrir los años previos a oct-2025 con la misma regla de huecos.
   - Regla vigente: actualizar.bat SOLO en ASCII (sin tildes ni eñes): cmd.exe
     con chcp 65001 lee mal los saltos goto/call si hay caracteres UTF-8.
-  - Portada: complementar "Sobre mí".
+  - Letras: las ~1.130 canciones que siguen sin letra son casi todas
+    instrumentales o de bandas chilenas sin letra publicada (29-11-2026:
+    Genius marcó 19 como instrumentales). Joaquín las confirma en
+    input/letras_por_revisar.xlsx. Letras.com, Genius y el buscador de
+    Bandcamp bloquean las consultas por script (la página de cada banda en
+    Bandcamp sí responde): buscar desde el navegador.
+  - Reportes más amigables: hay demasiada información en una sola página
+    (propuesta del 29-11-2026, pendiente de aprobar).
 
 
 HISTORIAL DE CAMBIOS DEL FLUJO
@@ -506,3 +513,10 @@ HISTORIAL DE CAMBIOS DEL FLUJO
               Ciros nuevos para el reporte de letras (poeta, máscaras, telescopio y
               director de coro) y ojos corregidos en el bibliotecario, el de limpieza y
               el guardia (ámbar dorado y almendrados, como ciro_natural).
+  29-11-2026  Corrida incremental (escuchas hasta el 27-11). El flujo se detuvo
+              en la pausa para sumar letras: 7 versiones en vivo o reediciones
+              toman la letra de su canción original (letras_web.json, fuente
+              "misma letra que ...") y 6 canciones de Baikonur quedan como
+              instrumentales (confirmado por Joaquín). Genius, revisado desde el
+              navegador: 19 de las más escuchadas sin letra son instrumentales;
+              quedan anotadas en el Excel para que Joaquín las confirme.
