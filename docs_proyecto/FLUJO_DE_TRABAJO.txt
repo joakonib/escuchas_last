@@ -541,3 +541,10 @@ HISTORIAL DE CAMBIOS DEL FLUJO
               (entropía condicional y cadena de Markov), descubrimientos a igual
               esfuerzo (rarefacción de Hurlbert) y tendencia, estaciones y
               pronóstico (STL y Holt-Winters frente a reglas simples).
+              Después, a pedido de Joaquín: el ACM ("El espacio de mis gustos"),
+              que encontró poco atractivo, se reemplaza por un mapa de artistas
+              (artist2vec: PPMI de co-escucha en sesión, SVD y UMAP), y se suman
+              temporadas de obsesión (ráfagas de Kleinberg, Viterbi propio) y modos
+              de escucha (modelo oculto de Markov con depmixS4, que se usa sin
+              adjuntar porque trae MASS y tapa dplyr::select). Los conciertos
+              (Setlist.fm) se descartaron: habría que cargarlos a mano.

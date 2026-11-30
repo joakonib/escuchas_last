@@ -56,6 +56,8 @@ escuchas <- leer_escuchas(zona) %>%
 
 # Paleta, tema de los gráficos y formatos (compartidos con el reporte de letras)
 source("R/estilo_graficos.R")
+#### "a, b y c": une una lista para los textos
+y_lista <- function(x) if (length(x) <= 1) x else paste(paste(head(x, -1), collapse = ", "), "y", tail(x, 1))
 ```
 
 ```{r}
@@ -188,13 +190,13 @@ en_corto <- c(
   ,explorar = "Pasé de un gusto especializado en metal a uno omnívoro, aunque a igual cantidad de escuchas hoy descubro menos artistas que antes."
   ,genealogia = "La mayoría de mis descubrimientos llegó de la mano de otro artista que sonaba poco antes."
   ,momentos = "Cómo cambia lo que escucho según el momento del día, la estación del año y la pandemia."
-  ,animo = "Mi música cae en el cuadrante tenso y oscuro, con valencia negativa y energía alta."
+  ,animo = "Mi música cae en el cuadrante tenso y oscuro, y con los años mis sesiones pasaron de un modo de exploración a uno de volver a lo conocido."
   ,clima = "El clima casi no se relaciona con lo que escucho, ya que mi música sigue más la rutina que el ambiente."
   ,eras = "Del metal clásico pasé al post-punk en 2018, el cual sigue mandando aunque va cambiando de compañía."
   ,laboratorio = "Otras técnicas confirman que mi gusto avanzó por etapas, que un artista suele acompañarme por más de una década y que una máquina adivina cuándo escucho solo algo mejor que el azar."
   ,letras = "Cerca de un tercio de lo que escucho con letra está en español, y los temas de las letras se reparten sin que ninguno domine."
   ,psico = "Una lectura lúdica de lo que dice la investigación sobre gustos intensos como los míos."
-  ,obsesiones = "Cuando un artista entra a mi vida tiende a quedarse por años, y cuando se va, el adiós suele venir de a poco."
+  ,obsesiones = "Mis artistas me acompañan por años, aunque a través de temporadas intensas, y cuando se van, el adiós suele venir de a poco."
   ,hitos = "Las canciones que marcaron cada cifra redonda en el conteo de mis escuchas."
   ,explorador = "Todos los artistas con al menos 20 escuchas, para buscar y ordenar."
 )
@@ -1714,6 +1716,113 @@ interactivo(p)
 
 **¿Qué me dice?** En los `r if (exists("cruce_audio")) nrow(cruce_audio) else "—"` artistas que se pudieron cruzar, la correlación entre las etiquetas y el audio es de `r if (exists("rho_val")) format(round(rho_val, 2), decimal.mark = ",") else "—"` para la valencia y de `r if (exists("rho_ene")) format(round(rho_ene, 2), decimal.mark = ",") else "—"` para la energía. Esto da cuenta de que las etiquetas de la comunidad, pese a sus sesgos, capturan buena parte de lo que se escucha en la música, por lo cual el ánimo de esta sección es una medida razonable. Cabe señalar que el cruce se limita a las canciones de mis playlists, que son las únicas con identificador de Spotify en la exportación de mi cuenta.
 
+#### Mis modos de escucha
+
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+Un modelo oculto de Markov (Rabiner, 1989) supone que detrás de lo que se observa hay un estado que no se ve, y que ese estado cambia de un momento a otro con ciertas probabilidades. Se usa, por ejemplo, para reconocer la voz o para seguir los estados de ánimo a partir de lo que una persona hace. Aquí lo observado son mis sesiones, descritas por su largo, cuántos artistas mezclan, cuánto traen de nuevo y el ánimo y la energía de lo que sonó, mientras que el estado oculto es el modo en que estaba escuchando. El número de modos lo elige el criterio BIC (Schwarz, 1978), que premia el ajuste pero castiga agregar modos de más.
+:::
+
+```{r}
+#| label: modos-escucha
+#| fig-height: 4.6
+# Modelo oculto de Markov gaussiano (depmixS4, sin adjuntarlo: trae MASS, que tapa dplyr::select)
+# sobre las sesiones de 5 canciones o más, con sus rasgos estandarizados
+if (!requireNamespace("depmixS4", quietly = TRUE)) pacman::p_install(depmixS4)
+cancion_nueva <- escuchas %>% group_by(artista, cancion) %>% mutate(nueva = row_number() == 1) %>% ungroup()
+sesiones_modo <- cancion_nueva %>%
+  mutate(sesion = cumsum(c(TRUE, diff(uts) > 1800))) %>%
+  left_join(animo_artista, by = "artista") %>%
+  group_by(sesion) %>%
+  summarise(inicio = min(fecha), canciones = n(), variedad = n_distinct(artista) / n(), nuevas = mean(nueva)
+            ,valencia = mean(valencia, na.rm = TRUE), energia = mean(energia, na.rm = TRUE), hora = hour(min(fecha))) %>%
+  filter(canciones >= 5, !is.na(valencia), !is.na(energia)) %>%
+  mutate(anio = year(inicio))
+rasgos_modo <- sesiones_modo %>%
+  transmute(largo = log(canciones), variedad, nuevas, valencia, energia) %>%
+  mutate(across(everything(), ~ as.numeric(scale(.x))))
+ajustar_hmm <- function(k, semilla) {
+  set.seed(semilla)
+  m <- depmixS4::depmix(list(largo ~ 1, variedad ~ 1, nuevas ~ 1, valencia ~ 1, energia ~ 1), data = rasgos_modo
+                        ,nstates = k, family = rep(list(gaussian()), 5))
+  tryCatch(suppressWarnings(depmixS4::fit(m, verbose = FALSE, emcontrol = depmixS4::em.control(maxit = 400)))
+           ,error = function(e) NULL)
+}
+#### de 3 a 6 modos, con tres arranques cada uno; se queda el de menor BIC
+candidatos <- expand_grid(k = 3:6, semilla = c(42, 7, 2026)) %>%
+  mutate(ajuste = map2(k, semilla, ajustar_hmm)) %>%
+  filter(!map_lgl(ajuste, is.null)) %>%
+  mutate(bic = map_dbl(ajuste, BIC))
+hmm <- candidatos$ajuste[[which.min(candidatos$bic)]]
+k_modos <- hmm@nstates
+sesiones_modo$modo <- depmixS4::posterior(hmm, type = "viterbi")$state
+transicion_modo <- t(sapply(hmm@transition, function(t) t@parameters$coefficients))
+
+#### nombre de cada modo según su rasgo más marcado (promedios estandarizados)
+perfil_modo <- bind_cols(rasgos_modo, modo = sesiones_modo$modo) %>% group_by(modo) %>% summarise(across(everything(), mean))
+nombres_modo <- rep(NA_character_, k_modos)
+elegir <- function(valores, mayor = TRUE) {
+  libres <- which(is.na(nombres_modo))
+  libres[if (mayor) which.max(valores[libres]) else which.min(valores[libres])]
+}
+nombres_modo[elegir(perfil_modo$nuevas)] <- "Exploración"
+nombres_modo[elegir(perfil_modo$largo)] <- "Maratón"
+nombres_modo[elegir(perfil_modo$variedad)] <- "Picoteo"
+nombres_modo[elegir(perfil_modo$nuevas, FALSE)] <- "Lo de siempre"
+for (m in which(is.na(nombres_modo))) {
+  nombres_modo[m] <- if (perfil_modo$energia[m] >= 0) "Inmersión intensa" else "Pausa serena"
+}
+nombres_modo <- make.unique(nombres_modo, sep = " ")
+sesiones_modo$nombre <- factor(nombres_modo[sesiones_modo$modo], levels = nombres_modo)
+resumen_modo <- sesiones_modo %>% group_by(nombre) %>%
+  summarise(sesiones = n(), canciones = median(canciones), variedad = mean(variedad), nuevas = mean(nuevas)
+            ,valencia = mean(valencia), energia = mean(energia), noche = mean(hora >= 20 | hora < 6)) %>%
+  mutate(sigue = diag(transicion_modo)[match(nombre, nombres_modo)], share = sesiones / sum(sesiones))
+por_anio_modo <- sesiones_modo %>% count(anio, nombre) %>% group_by(anio) %>% mutate(share = n / sum(n)) %>% ungroup()
+modo_anio <- function(nom, a) {
+  v <- por_anio_modo$share[por_anio_modo$nombre == nom & por_anio_modo$anio == a]
+  if (length(v)) v else 0
+}
+anio_ini_modo <- min(sesiones_modo$anio) + 1
+anio_fin_modo <- max(sesiones_modo$anio)
+mas_pegajoso <- slice_max(resumen_modo, sigue, n = 1, with_ties = FALSE)
+
+#### colores fijos por nombre (la exploración en verde, porque es la que cuenta la historia)
+paleta_modo <- c("Exploración" = verde, "Lo de siempre" = principal, "Maratón" = morado, "Picoteo" = rosado
+                 ,"Pausa serena" = "#8a6d1f", "Inmersión intensa" = "#6b6b67")
+colores_modo <- setNames(coalesce(paleta_modo[sub(" [0-9]+$", "", nombres_modo)], "#6b6b67"), nombres_modo)
+p <- ggplot(por_anio_modo, aes(factor(anio), share, fill = nombre
+                               ,text = paste0("<b>", anio, " · ", nombre, "</b><br>", pct(share), " de las sesiones (", miles(n), ")"))) +
+  geom_col(width = 0.75) +
+  scale_fill_manual(values = colores_modo, name = NULL) +
+  scale_y_continuous(labels = pct, expand = expansion(mult = c(0, 0.02))) +
+  scale_x_discrete(labels = anio_corto) +
+  labs(title = "Mis modos de escucha año a año"
+       ,subtitle = paste0("% de las sesiones de cada año según el modo que le asigna el modelo oculto de Markov (", k_modos, " modos, elegidos con BIC)")
+       ,x = NULL, y = NULL)
+interactivo(p)
+```
+
+```{r}
+#| label: modos-perfil
+tabla(resumen_modo %>% select(nombre, share, canciones, nuevas, variedad, valencia, energia, sigue)
+      ,titulo = "Cómo es cada modo"
+      ,subtitulo = "Promedios de las sesiones de cada modo. «Sigue» es la probabilidad de que la sesión siguiente esté en el mismo modo"
+      ,columnas = list(
+        nombre    = colDef(name = "Modo", minWidth = 130)
+        ,share    = colDef(name = "% de sesiones", format = colFormat(percent = TRUE, digits = 0))
+        ,canciones = colDef(name = "Canciones (mediana)")
+        ,nuevas   = colDef(name = "% nuevas", format = colFormat(percent = TRUE, digits = 0))
+        ,variedad = colDef(name = "Artistas por canción", format = colFormat(digits = 2, locales = "es-CL"))
+        ,valencia = colDef(name = "Valencia", format = colFormat(digits = 2, locales = "es-CL"))
+        ,energia  = colDef(name = "Energía", format = colFormat(digits = 2, locales = "es-CL"))
+        ,sigue    = colDef(name = "Sigue", format = colFormat(percent = TRUE, digits = 0))
+      ))
+```
+
+::: {.callout-note appearance="simple" icon="false"}
+**¿Qué me dice?** El modelo distingue `r k_modos` modos de escucha en mis `r miles(nrow(sesiones_modo))` sesiones de cinco canciones o más. El más frecuente corresponde a «`r resumen_modo$nombre[which.max(resumen_modo$share)]`», con un `r pct(max(resumen_modo$share))` de las sesiones, y su peso pasó de un `r pct(modo_anio(resumen_modo$nombre[which.max(resumen_modo$share)], anio_ini_modo))` en `r anio_ini_modo` a un `r pct(modo_anio(resumen_modo$nombre[which.max(resumen_modo$share)], anio_fin_modo))` en `r anio_fin_modo`, mientras que la «Exploración», en donde cerca de un `r pct(resumen_modo$nuevas[resumen_modo$nombre == "Exploración"])` de lo que suena es nuevo, pasó de un `r pct(modo_anio("Exploración", anio_ini_modo))` a un `r pct(modo_anio("Exploración", anio_fin_modo))`. Lo cual coincide con lo visto en la rarefacción, ya que con los años mis sesiones se volvieron más de volver a lo conocido que de buscar. Respecto a cómo paso de un modo a otro, el más persistente es «`r mas_pegajoso$nombre`», ya que después de una sesión de ese tipo la siguiente sigue en el mismo modo con una probabilidad de `r pct(mas_pegajoso$sigue)`. Cabe tener en consideración que los nombres de los modos son una interpretación de sus promedios, por lo cual conviene leerlos junto a la tabla.
+:::
+
 :::
 
 ## 🌧️ La música y el clima {#clima}
@@ -2028,107 +2137,108 @@ interactivo(p)
 
 Cuatro técnicas de estadística y aprendizaje automático para mirar mis gustos desde otros ángulos. Cada una trae su teoría y lo que me dice.
 
-:::: {.callout-note .ver-mas appearance="simple" icon="false" collapse="true" title="🔬 Abrir el laboratorio: espacio de gustos, playlists ocultas, duración de un amor musical y predicción"}
+:::: {.callout-note .ver-mas appearance="simple" icon="false" collapse="true" title="🔬 Abrir el laboratorio: mapa de artistas, playlists ocultas, duración de un amor musical y predicción"}
 
 ::: {.panel-tabset}
 
-#### 🧭 El espacio de mis gustos
+#### 🧭 Mi mapa de artistas
 
 ::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
-Pierre Bourdieu, en *La distinción* (1979), utilizó el análisis de correspondencias para dibujar el espacio de los gustos de la sociedad francesa, en donde las características que suelen ir juntas quedan cerca. En este caso se aplica un análisis de correspondencias múltiples (Le Roux y Rouanet, 2010) a los artistas que escuché al menos 20 veces, describiendo a cada uno según su género, origen, popularidad, ánimo, momento de escucha, permanencia, intensidad e idioma. La época en que llegó cada artista no participa en la construcción de los ejes, ya que se proyecta posteriormente con el objetivo de observar si el espacio se relaciona con el paso del tiempo.
+La hipótesis distribucional (Harris, 1954) plantea que las palabras que aparecen en contextos parecidos tienen significados parecidos, y es la idea que está detrás de word2vec (Mikolov y otros, 2013), el modelo que convierte cada palabra en un vector. Barkan y Koenigstein (2016) aplicaron lo mismo a productos que se compran juntos, y aquí se aplica a mis artistas, en donde el contexto es la sesión en que suenan. Levy y Goldberg (2014) mostraron que word2vec equivale a factorizar una matriz de información mutua, por lo cual se usa esa versión, más transparente, y luego UMAP (McInnes, Healy y Melville, 2018) para llevar los vectores a un plano.
 :::
 
 ```{r}
-#| label: acm
-#| eval: !expr tiene_tags && tiene_info
-#| classes: grafico-ancho
-#| fig-alt: "Mapa del análisis de correspondencias múltiples: características de los artistas en morado y épocas de llegada en verde en un mismo plano"
-#| fig-height: 7.5
-#| fig-width: 9.5
-pacman::p_load(ggrepel)
-source("R/letras.R")
-letras_acm <- leer_parquet("data/letras.parquet") %>% filter(!is.na(letra))
-letras_acm$idioma <- detectar_idioma(letras_acm$letra)
+#| label: artist2vec
+#| fig-height: 6.5
+pacman::p_load(Matrix, irlba, uwot)
+# artist2vec: matriz de co-escucha en sesión (artistas con 100 escuchas o más), información mutua
+# positiva (PPMI, con el suavizado de 0,75 de word2vec), SVD de 50 dimensiones y UMAP a un plano
+min_a2v <- 100
+art_a2v <- escuchas %>% count(artista) %>% filter(n >= min_a2v)
+ses_a2v <- escuchas %>%
+  mutate(sesion = cumsum(c(TRUE, diff(uts) > 1800))) %>%
+  filter(artista %in% art_a2v$artista) %>%
+  distinct(sesion, artista)
+id_ses <- match(ses_a2v$sesion, unique(ses_a2v$sesion))
+id_art <- match(ses_a2v$artista, art_a2v$artista)
+M_a2v <- sparseMatrix(i = id_ses, j = id_art, x = 1, dims = c(max(id_ses), nrow(art_a2v)))
+co <- as(crossprod(M_a2v), "TsparseMatrix")
+co <- sparseMatrix(i = co@i[co@i != co@j] + 1, j = co@j[co@i != co@j] + 1, x = co@x[co@i != co@j], dims = dim(co))
+co <- as(co, "TsparseMatrix")
+total_co <- sum(co@x)
+p_fila <- rowSums(co) / total_co
+p_ctx <- colSums(co)^0.75; p_ctx <- p_ctx / sum(p_ctx)
+ppmi <- sparseMatrix(i = co@i + 1, j = co@j + 1
+                     ,x = pmax(log((co@x / total_co) / (p_fila[co@i + 1] * p_ctx[co@j + 1])), 0), dims = dim(co))
+set.seed(42)
+svd_a2v <- irlba(ppmi, nv = 50)
+vec_a2v <- svd_a2v$u %*% diag(sqrt(svd_a2v$d))
+rownames(vec_a2v) <- art_a2v$artista
+#### fuera los artistas que nunca comparten sesión con otro del grupo (vector nulo)
+vec_a2v <- vec_a2v[rowSums(vec_a2v^2) > 0, ]
+vec_a2v <- vec_a2v / sqrt(rowSums(vec_a2v^2))
+similitud <- tcrossprod(vec_a2v)
+diag(similitud) <- -Inf
+vecinos_de <- function(a, k = 5) names(sort(similitud[a, ], decreasing = TRUE))[seq_len(k)]
 
-base_acm <- preparar_acm(escuchas, animo_artista, info, letras_acm)
-activas_acm <- c("Género", "Origen", "Popularidad", "Ánimo", "Momento", "Permanencia", "Intensidad", "Idioma")
-res_acm <- acm(base_acm, activas_acm, "Época")
-categorias_acm <- res_acm$categorias
+set.seed(42)
+plano_a2v <- umap(vec_a2v, n_neighbors = 15, min_dist = 0.3, metric = "cosine", n_threads = 1)
+familia_corta <- c("Metal" = "Metal", "Punk y hardcore" = "Punk y hardcore", "Post-punk y gótico" = "Post-punk y gótico"
+                   ,"Rock e indie" = "Rock e indie")
+mapa_a2v <- tibble(artista = rownames(vec_a2v), x = plano_a2v[, 1], y = plano_a2v[, 2]) %>%
+  left_join(art_a2v, by = "artista") %>%
+  left_join(escuchas %>% filter(!is.na(genero)) %>% count(artista, genero) %>% group_by(artista) %>%
+              slice_max(n, n = 1, with_ties = FALSE) %>% ungroup() %>% select(artista, genero), by = "artista") %>%
+  mutate(familia = coalesce(familia_corta[familia_de(genero)], "Otros géneros")
+         ,familia = factor(familia, levels = c(unname(familia_corta), "Otros géneros"))
+         ,vecinos = map_chr(artista, ~ paste(vecinos_de(.x), collapse = ", ")))
 
-# El mapa solo rotula las categorías que aportan a los ejes más que el promedio
-umbral_acm <- 1 / sum(categorias_acm$tipo == "activa")
-mapa_acm <- categorias_acm %>% filter(tipo == "suplementaria" | ctr1 > umbral_acm | ctr2 > umbral_acm)
+#### qué tan "de su familia" son los vecinos: % de los 5 más cercanos que comparten familia, frente al azar
+misma_familia <- mapa_a2v %>%
+  mutate(iguales = map_dbl(artista, function(a) mean(mapa_a2v$familia[match(vecinos_de(a), mapa_a2v$artista)] == mapa_a2v$familia[mapa_a2v$artista == a]))) %>%
+  summarise(obs = mean(iguales)) %>% pull(obs)
+azar_familia <- sum(prop.table(table(mapa_a2v$familia))^2)
+#### puentes: artistas cuyos 10 vecinos se reparten entre más familias (entropía de las familias)
+puentes <- mapa_a2v %>%
+  mutate(mezcla = map_dbl(artista, function(a) {
+    f <- mapa_a2v$familia[match(vecinos_de(a, 10), mapa_a2v$artista)]
+    p <- prop.table(table(f)); p <- p[p > 0]
+    -sum(p * log(p))
+  })) %>%
+  slice_max(mezcla, n = 5, with_ties = FALSE)
+principal_a2v <- slice_max(mapa_a2v, n, n = 1, with_ties = FALSE)
+etiquetas_a2v <- slice_max(mapa_a2v, n, n = 10, with_ties = FALSE)
 
-div(class = "grafico"
-    ,div(class = "tabla-titulo", "El espacio de mis gustos")
-    ,div(class = "tabla-subtitulo"
-        ,paste0("Características de los artistas (morado) y época en que llegaron (verde). "
-               ,"Los dos ejes resumen el ", pct(sum(res_acm$tasa[1:2])), " de la información")))
-
-ggplot(mapa_acm, aes(d1, d2)) +
-  geom_hline(yintercept = 0, color = "#ecebe7") +
-  geom_vline(xintercept = 0, color = "#ecebe7") +
-  geom_point(aes(color = tipo, shape = tipo), size = 3) +
-  geom_label_repel(aes(label = categoria, color = tipo), fill = "#fcfcfb", label.size = 0,
-                   size = 3.3, seed = 2, max.overlaps = 40, min.segment.length = Inf) +
-  scale_color_manual(values = c(activa = morado, suplementaria = "#27613a"), guide = "none") +
-  scale_shape_manual(values = c(activa = 18, suplementaria = 16), guide = "none") +
-  labs(x = paste0("Dimensión 1 (", pct(res_acm$tasa[1]), " de la información)")
-       ,y = paste0("Dimensión 2 (", pct(res_acm$tasa[2]), ")")) +
-  theme(panel.grid = element_blank())
+p <- ggplot(mapa_a2v, aes(x, y)) +
+  geom_point(aes(color = familia, size = n
+                 ,text = paste0("<b>", artista, "</b><br>", miles(n), " escuchas · ", familia
+                                ,"<br>Suena con: ", vecinos)), alpha = 0.85) +
+  geom_text(data = etiquetas_a2v, aes(label = artista), size = 3, vjust = -1.1, color = tinta) +
+  scale_color_manual(values = c(principal, rosado, verde, morado, gris), name = NULL) +
+  scale_size_area(max_size = 9, guide = "none") +
+  labs(title = "Mi mapa de artistas"
+       ,subtitle = paste0(nrow(mapa_a2v), " artistas con ", min_a2v, " escuchas o más. Quedan cerca los que suelo escuchar en las mismas sesiones; el color es su familia de género y el tamaño, sus escuchas")
+       ,x = NULL, y = NULL) +
+  theme(axis.text = element_blank(), panel.grid = element_blank())
+interactivo(p)
 ```
 
 ```{r}
-#| label: acm-familias
-#| eval: !expr exists("res_acm")
-# Familias de artistas: conglomerados de Ward sobre los tres primeros ejes
-base_acm$familia <- cutree(hclust(dist(res_acm$filas[, 1:3]), "ward.D2"), 5)
-
-rasgos_familia <- function(g) {
-  grupo <- filter(base_acm, familia == g)
-  lapply(activas_acm, function(v) {
-    tibble(categoria = names(table(grupo[[v]]))
-           ,en_grupo = as.numeric(prop.table(table(grupo[[v]])))
-           ,veces = en_grupo / as.numeric(prop.table(table(base_acm[[v]]))[categoria]))
-  }) %>%
-    bind_rows() %>%
-    filter(en_grupo >= 0.3, !str_detect(categoria, "sin dato|Sin letras")) %>%
-    arrange(desc(veces)) %>%
-    slice_head(n = 4) %>%
-    pull(categoria)
-}
-
-familias <- base_acm %>%
-  arrange(desc(total)) %>%
-  group_by(familia) %>%
-  summarise(artistas = n(), escuchas = sum(total), ejemplos = paste(head(artista, 4), collapse = ", ")) %>%
-  mutate(share = escuchas / sum(escuchas)
-         ,rasgos = vapply(familia, function(g) paste(rasgos_familia(g), collapse = ", "), "")) %>%
-  arrange(desc(share))
-
-tabla(transmute(familias, rasgos, artistas, share, ejemplos), titulo = "Las familias de artistas que aparecen"
-      ,subtitulo = "Grupos de artistas parecidos en el mapa, con sus rasgos más característicos"
-      ,clase = "tabla-texto"
+#| label: artist2vec-vecinos
+tabla(mapa_a2v %>% arrange(desc(n)) %>% transmute(artista, n, familia = as.character(familia), vecinos)
+      ,titulo = "Con quién suena cada artista"
+      ,subtitulo = "Los cinco artistas más cercanos en el mapa. Busca un artista para ver su vecindario"
+      ,filas = 10
       ,columnas = list(
-        rasgos   = colDef(name = "Rasgos más característicos", minWidth = 260)
-        ,artistas = colDef(name = "Artistas", maxWidth = 80)
-        ,share    = colDef(name = "Escuchas", cell = function(v) pct(v), maxWidth = 85)
-        ,ejemplos = colDef(name = "Por ejemplo", minWidth = 240)
+        artista  = colDef(name = "Artista", minWidth = 140)
+        ,n       = colDef(name = "Escuchas", maxWidth = 90, format = colFormat(separators = TRUE, locales = "es-CL"))
+        ,familia = colDef(name = "Familia", maxWidth = 130)
+        ,vecinos = colDef(name = "Suena con", minWidth = 260)
       ))
-
-polos_eje <- function(eje, signo, n = 3) {
-  categorias_acm %>%
-    filter(tipo == "activa", sign(.data[[paste0("d", eje)]]) == signo) %>%
-    slice_max(.data[[paste0("ctr", eje)]], n = n, with_ties = FALSE) %>%
-    pull(categoria) %>%
-    tolower() %>%
-    paste(collapse = ", ")
-}
-epocas_acm <- filter(categorias_acm, variable == "Época") %>% arrange(categoria)
 ```
 
 ::: {.callout-note appearance="simple" icon="false"}
-**¿Qué me dice?** `r as.character(ciro("laboratorio", "ciro-lateral"))``r if (exists("familias")) paste0("La primera dimensión concentra el ", pct(res_acm$tasa[1]), " de la información y opone a ", polos_eje(1, -1), " frente a ", polos_eje(1, 1), ", mientras que la segunda opone a ", polos_eje(2, 1), " frente a ", polos_eje(2, -1), ". ", if (all(diff(epocas_acm$d1) < 0) || all(diff(epocas_acm$d1) > 0)) "Respecto a la época de llegada, esta avanza de manera ordenada a lo largo de la primera dimensión, lo cual da cuenta de que mi gusto se fue desplazando entre esos dos polos. " else "Respecto a la época de llegada, esta no sigue un recorrido del todo ordenado a lo largo de la primera dimensión. ", "Asimismo, la familia con mayor peso concentra el ", pct(familias$share[1]), " de las escuchas de estos artistas y reúne a ", familias$ejemplos[1], ".") else "—"`
+**¿Qué me dice?** `r as.character(ciro("laboratorio", "ciro-lateral"))`En el mapa se ubican `r nrow(mapa_a2v)` artistas, y el `r pct(misma_familia)` de los cinco vecinos más cercanos de cada uno pertenece a su misma familia de género, frente a un `r pct(azar_familia)` que se esperaría por azar. Lo cual indica que el género pesa en con quién suena cada artista, aunque un buen número de vecindarios mezcla familias, tal como ocurre con `r principal_a2v$artista`, mi artista más escuchado, que suena con `r principal_a2v$vecinos`. Respecto a los artistas puente, es decir, aquellos cuyos vecinos se reparten entre más familias, destacan `r y_lista(puentes$artista)`, los cuales conectan mundos que de otro modo no se tocarían en mis sesiones. Cabe señalar que el mapa refleja cómo escucho y no cómo suenan los artistas, por lo cual dos bandas muy distintas pueden quedar juntas si las escuché en la misma época.
 :::
 
 #### 🎧 Playlists ocultas
@@ -2416,7 +2526,6 @@ nombres_var <- c(valencia = "la valencia", energia = "la energía", genero = "el
                  ,antiguedad = "cuánto tiempo llevo escuchando al artista")
 principales <- if (!is.null(importancia)) head(unique(na.omit(unname(nombres_var[importancia$variable]))), 3) else character(0)
 
-y_lista <- function(x) if (length(x) <= 1) x else paste(paste(head(x, -1), collapse = ", "), "y", tail(x, 1))
 texto_modelos <- paste0(
   "Probé cinco técnicas ([comparación en la metodología](metodologia.html#modelos)) y la que mejor adivina corresponde al ", tolower(mejor$modelo)
   ,", con un acierto balanceado de ", pct(mejor$balanceado), " (F1 de ", pct(mejor$f1), ") frente al ", pct(comparacion$balanceado[1])
@@ -2889,6 +2998,74 @@ tabla(loops, titulo = "Canciones en loop"
       ))
 ```
 
+#### Temporadas de obsesión
+
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+Jon Kleinberg (2003) propuso detectar ráfagas en flujos de eventos, como los correos que llegan sobre un mismo tema, mediante un autómata con dos estados: uno de ritmo normal y otro de ritmo acelerado. El modelo elige en qué estado estuvo cada momento, castigando cada cambio hacia el estado acelerado, de modo que solo marca ráfagas cuando el aumento del ritmo es claro y sostenido. Aquí los eventos son los días en que escuché a cada uno de mis artistas principales, por lo cual una ráfaga corresponde a una temporada en que volví a ese artista mucho más seguido que de costumbre.
+:::
+
+```{r}
+#| label: temporadas
+#| fig-height: 6
+# Detección de ráfagas de Kleinberg (2003), con dos estados (s = 2, gamma = 1), sobre los días
+# con escucha de cada artista. El estado de cada día se elige con el algoritmo de Viterbi
+kleinberg <- function(dias, s = 2, gamma = 1) {
+  x <- diff(dias)
+  n <- length(x)
+  if (n < 5) return(NULL)
+  tasa <- c(1, s) * n / sum(x)
+  costo <- sapply(tasa, function(r) -(log(r) - r * x))
+  sube <- gamma * log(n)
+  acum <- matrix(Inf, n, 2); desde <- matrix(1L, n, 2)
+  acum[1, ] <- costo[1, ] + c(0, sube)
+  for (k in 2:n) {
+    a0 <- c(acum[k - 1, 1], acum[k - 1, 2])
+    a1 <- c(acum[k - 1, 1] + sube, acum[k - 1, 2])
+    acum[k, ] <- c(min(a0), min(a1)) + costo[k, ]
+    desde[k, ] <- c(which.min(a0), which.min(a1))
+  }
+  estado <- integer(n); estado[n] <- which.min(acum[n, ])
+  for (k in n:2) estado[k - 1] <- desde[k, estado[k]]
+  c(estado[1], estado)
+}
+top_rachas <- escuchas %>% count(artista, sort = TRUE) %>% slice_head(n = 40) %>% pull(artista)
+dias_obsesion <- escuchas %>% filter(artista %in% top_rachas) %>% count(artista, dia, name = "escuchas")
+temporadas <- dias_obsesion %>%
+  group_by(artista) %>% arrange(dia, .by_group = TRUE) %>%
+  group_modify(function(d, k) {
+    est <- kleinberg(as.numeric(d$dia))
+    if (is.null(est)) return(tibble())
+    d %>% mutate(estado = est, tramo = cumsum(c(TRUE, diff(estado) != 0))) %>%
+      filter(estado == 2) %>%
+      group_by(tramo) %>%
+      summarise(inicio = min(dia), fin = max(dia), dias = n(), escuchas = sum(escuchas), .groups = "drop")
+  }) %>%
+  ungroup() %>%
+  filter(dias >= 3) %>%
+  mutate(semanas = as.numeric(fin - inicio + 1) / 7)
+en_racha <- sum(temporadas$escuchas) / sum(dias_obsesion$escuchas)
+mayor_racha <- slice_max(temporadas, escuchas, n = 1, with_ties = FALSE)
+mas_rachas <- temporadas %>% count(artista, sort = TRUE) %>% filter(n == max(n))
+artistas_graf <- temporadas %>% group_by(artista) %>% summarise(total = sum(escuchas)) %>% slice_max(total, n = 15) %>% pull(artista)
+
+p <- temporadas %>%
+  filter(artista %in% artistas_graf) %>%
+  mutate(artista = factor(artista, levels = rev(artistas_graf))) %>%
+  ggplot(aes(y = artista)) +
+  geom_segment(aes(x = inicio, xend = fin + 7, yend = artista
+                   ,text = paste0("<b>", artista, "</b><br>", fmt_fecha(inicio), " al ", fmt_fecha(fin)
+                                  ,"<br>", miles(escuchas), " escuchas en ", dias, " días con escucha"))
+               ,linewidth = 4.5, color = verde, lineend = "butt") +
+  labs(title = "Mis temporadas de obsesión"
+       ,subtitle = "Ráfagas de Kleinberg: períodos en que volví a cada artista mucho más seguido que de costumbre (los 15 artistas con más escuchas en ráfaga)"
+       ,x = NULL, y = NULL)
+interactivo(p)
+```
+
+::: {.callout-note appearance="simple" icon="false"}
+**¿Qué me dice?** Entre mis 40 artistas más escuchados se detectan `r nrow(temporadas)` temporadas de obsesión, las cuales concentran el `r pct(en_racha)` de las escuchas de esos artistas, lo cual indica que mi relación con ellos avanza más por temporadas intensas que por un goteo parejo. La mayor corresponde a `r mayor_racha$artista`, entre el `r fmt_fecha(mayor_racha$inicio)` y el `r fmt_fecha(mayor_racha$fin)`, con `r miles(mayor_racha$escuchas)` escuchas. Respecto a las obsesiones que vuelven, `r if (nrow(mas_rachas) > 1) paste0(y_lista(mas_rachas$artista), " suman ", mas_rachas$n[1], " temporadas cada uno") else paste0(mas_rachas$artista, " suma ", mas_rachas$n[1], " temporadas")`, lo cual da cuenta de artistas a los que regreso por etapas a lo largo de los años. Cabe señalar que una temporada no exige escuchar todos los días, sino volver con mucha más frecuencia que el ritmo habitual del artista.
+:::
+
 #### Amores olvidados
 
 ```{r}
@@ -3201,7 +3378,7 @@ if (tiene_tags) {
                ,clima = if (exists("efectos_clima")) efectos_clima
                ,letra_sonido = if (exists("cor_letra_sonido"))
                  list(cor = cor_letra_sonido, luminosas_oscuras = luminosas_oscuras, oscuras_luminosas = oscuras_luminosas)
-               ,acm = if (exists("familias")) list(tasa = res_acm$tasa[1:3], categorias = categorias_acm, familias = familias)
+               ,artistas_mapa = if (exists("mapa_a2v")) list(misma_familia = misma_familia, azar = azar_familia, puentes = puentes$artista)
                ,genealogia = if (exists("padrinos")) list(padrinos = padrinos, mas_largo = mas_largo, sin_padrino = sin_padrino))
           ,"data/resultados.rds")
 }

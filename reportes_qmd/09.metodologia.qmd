@@ -169,9 +169,19 @@ $$\Delta(a,b) = \frac{n_a\,n_b}{n_a+n_b}\,\lVert \bar{x}_a-\bar{x}_b\rVert^2.$$
 
 **Limitaciones.** Depende de un solo género por artista; los meses con pocas escuchas quedan fuera; la regla del mayor salto es una heurística.
 
-#### 🧭 Análisis de correspondencias múltiples
+#### 🧭 Mapa de artistas (artist2vec)
 
-Cada artista con al menos 20 escuchas se describe con ocho variables categóricas: familia de género, origen, popularidad, ánimo, momento de escucha respecto a mi promedio, permanencia, intensidad e idioma predominante de sus letras. El análisis se calcula mediante la descomposición en valores singulares de la matriz indicadora, y las categorías sin dato o con menos de 10 artistas no participan en la construcción de los ejes. El porcentaje de información corresponde a la tasa modificada de Benzécri, ya que la inercia bruta de este análisis subestima el peso de los primeros ejes. La época de llegada se proyecta como variable suplementaria, por lo cual no influye en los ejes. Las familias se obtienen con conglomerados de Ward sobre los tres primeros ejes, considerando cinco grupos.
+::: {.callout-note appearance="simple" icon="false"}
+**En simple.** Cada artista se convierte en un vector según con quién comparte sesión, igual que word2vec convierte cada palabra según las palabras que la rodean, y luego se dibuja en un plano en donde quedan cerca los que suelo escuchar juntos.
+:::
+
+**En detalle.** Se consideran los artistas con 100 escuchas o más y las sesiones (30 minutos sin música las cortan). Con la matriz de co-ocurrencia en sesión se calcula la información mutua positiva,
+$$\text{PPMI}(a,b) = \max\left\{0,\ \ln \frac{P(a,b)}{P(a)\,P_{0,75}(b)}\right\},$$
+en donde el contexto se suaviza con el exponente 0,75, igual que en word2vec. Levy y Goldberg (2014) mostraron que factorizar esta matriz equivale a entrenar word2vec, por lo cual se usa la SVD truncada a 50 dimensiones (`irlba`), con los vectores $U\sqrt{\Sigma}$ normalizados (Barkan y Koenigstein, 2016, llaman a esta idea *item2vec*). Los vecinos de cada artista son los de mayor similitud coseno, y el plano se obtiene con UMAP (McInnes, Healy y Melville, 2018; `uwot`, 15 vecinos, semilla fija y un hilo para que sea reproducible). Para medir cuánto pesa el género se compara el % de los cinco vecinos que comparten familia con el que se esperaría por azar ($\sum_f p_f^2$), y los artistas puente son los de mayor entropía en las familias de sus diez vecinos.
+
+**Limitaciones.** Refleja cuándo escucho a cada artista y no cómo suena, por lo cual artistas que llegaron en la misma época tienden a quedar juntos. Los artistas que nunca comparten sesión con otro del grupo quedan fuera.
+
+**Técnica reemplazada.** Hasta noviembre de 2026 esta pestaña mostraba un análisis de correspondencias múltiples (ACM) de los artistas con al menos 20 escuchas, descritos con ocho variables categóricas (familia de género, origen, popularidad, ánimo, momento de escucha, permanencia, intensidad e idioma de sus letras). Se reemplazó porque sus ejes, formados por categorías abstractas, resultaban difíciles de leer, mientras que el mapa de artistas muestra a los propios artistas. Las funciones siguen en `R/acm.R`.
 
 #### 🎧 Playlists ocultas (LDA)
 
@@ -329,6 +339,26 @@ y la suma sobre los artistas da los artistas esperados. Se suma solo sobre los a
 **En detalle.** Descomposición STL (Cleveland y otros, 1990; `stats::stl`) con estacionalidad periódica y ajuste robusto, sobre los meses completos; los meses sin registro se completan por interpolación lineal solo para este cálculo. La fuerza de cada componente sigue a Wang, Smith y Hyndman (2006): $F = \max\{0,\ 1 - \operatorname{Var}(R)/\operatorname{Var}(X + R)\}$, donde $R$ es el resto y $X$ la tendencia o la estacionalidad. Para el pronóstico se esconden los últimos 12 meses y se comparan tres métodos con el error porcentual absoluto medio: Holt-Winters aditivo sobre el logaritmo de las escuchas (`stats::HoltWinters`), repetir el mismo mes del año anterior y el promedio de los últimos 12 meses. El reporte informa el pronóstico del método con menor error.
 
 **Limitaciones.** Con una sola prueba de 12 meses, el ranking de métodos puede cambiar de una corrida a otra; además, ningún método anticipa cambios de vida como un trabajo nuevo.
+
+#### 🔥 Temporadas de obsesión (ráfagas de Kleinberg)
+
+::: {.callout-note appearance="simple" icon="false"}
+**En simple.** Para cada uno de mis artistas principales se buscan los períodos en que volví a escucharlo mucho más seguido que de costumbre, y se marcan como temporadas de obsesión.
+:::
+
+**En detalle.** Se aplica el modelo de ráfagas de Kleinberg (2003) con dos estados a los días en que escuché a cada uno de mis 40 artistas más escuchados. Los intervalos entre días con escucha $x_k$ se modelan como exponenciales con tasa $\lambda_0 = n / \sum x_k$ en el estado normal y $\lambda_1 = s\,\lambda_0$ en el estado de ráfaga, con $s = 2$. Cada intervalo tiene un costo $-\ln(\lambda e^{-\lambda x_k})$ y pasar al estado de ráfaga cuesta $\gamma \ln n$, con $\gamma = 1$, mientras que volver al estado normal no cuesta nada. La secuencia de estados de menor costo total se obtiene con el algoritmo de Viterbi (implementación propia en el reporte), y se consideran temporadas los tramos en ráfaga con al menos tres días con escucha.
+
+**Limitaciones.** Los parámetros $s$ y $\gamma$ son los habituales del método y no se ajustaron, por lo cual otros valores darían temporadas más cortas o más largas. Un artista que escucho todo el tiempo de forma pareja casi no tiene temporadas, aunque sea de mis favoritos.
+
+#### 🎛️ Modos de escucha (modelo oculto de Markov)
+
+::: {.callout-note appearance="simple" icon="false"}
+**En simple.** Cada sesión se describe con cinco rasgos y el modelo descubre los modos en que suelo escuchar, junto con la probabilidad de pasar de uno a otro en la sesión siguiente.
+:::
+
+**En detalle.** Se toman las sesiones de cinco canciones o más con ánimo conocido. Cada una se describe con el logaritmo de su número de canciones, la variedad (artistas distintos dividido por canciones), el % de canciones escuchadas por primera vez, y la valencia y la energía promedio de sus artistas, todos estandarizados. Se ajusta un modelo oculto de Markov con emisiones gaussianas independientes (Rabiner, 1989; paquete `depmixS4`, Visser y Speekenbrink, 2010) por el algoritmo EM, con 3 a 6 estados y tres arranques cada uno, y se elige el de menor BIC (Schwarz, 1978). Cada sesión recibe su modo más probable con el algoritmo de Viterbi. Los nombres se asignan en orden según el promedio más marcado: «Exploración» (más canciones nuevas), «Maratón» (más larga), «Picoteo» (más variedad), «Lo de siempre» (menos novedad), y los restantes según su energía.
+
+**Limitaciones.** El EM puede quedar en óptimos locales, lo cual se mitiga con varios arranques. Los nombres son una interpretación de los promedios, y si el número de modos cambia en una corrida, también pueden cambiar.
 
 :::
 
