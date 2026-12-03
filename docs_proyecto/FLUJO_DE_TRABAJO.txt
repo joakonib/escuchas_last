@@ -374,6 +374,17 @@ PENDIENTES / PRÓXIMOS PASOS
     18-O como experimento natural (series de tiempo interrumpidas, con la
     idea ancla de protesta), ciclo de vida de un disco (curvas de
     decaimiento), beeswarm de artistas según sus oyentes y slope chart.
+  - En curso (03-12-2026): las cuatro pestañas nuevas ya están en 07 y
+    probadas por partes con los datos (no con un render completo):
+    "El estallido social" (corte al día exacto y texto calculado), "La vida
+    de un disco" (en Obsesiones; descubrimiento = primer día con 3 escuchas
+    o más), "Cada artista, un punto" (beeswarm en Nicho, con vipor) y
+    "Cuando Colo-Colo sale campeón" (en Momentos, con prueba de placebo).
+    Metodología con las cuatro técnicas nuevas y \beta corregido en Cox.
+    Por hacer: en_corto de nicho, momentos y obsesiones; FUENTES.md (Wagner
+    2002, Bernal 2017, Eyerman y Jamison 1998, Wixted y Ebbesen 1991, Crane
+    y Sornette 2008, Hirt 1992, vipor); render de 07 y 09, revisar en el
+    navegador, reanalizar textos, publicar y commit.
 
 HISTORIAL DE CAMBIOS DEL FLUJO
 ------------------------------

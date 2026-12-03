@@ -450,6 +450,69 @@ a0 <- min(nivel_anual$anio); a1 <- max(nivel_anual$anio)
 **¿Qué me dice?** La mayor parte de lo que escucho corresponde a artistas conocidos pero no masivos, ya que el nivel de 100 mil a 1 millón de oyentes concentra el `r if (file.exists("data/info_artistas.parquet")) pct(por_nivel$share[por_nivel$nivel == niveles[3]]) else "—"` de mis escuchas, y los masivos solo el `r if (file.exists("data/info_artistas.parquet")) pct(por_nivel$share[por_nivel$nivel == niveles[4]]) else "—"`. En este sentido, se trata de artistas con escena propia, que están lejos del *mainstream* sin ser secretos. Respecto a su evolución, lo masivo pasó del `r if (file.exists("data/info_artistas.parquet")) pct(masivo(a0)) else "—"` en `r if (file.exists("data/info_artistas.parquet")) a0 else ""` al `r if (file.exists("data/info_artistas.parquet")) pct(masivo(a1)) else "—"` en `r if (file.exists("data/info_artistas.parquet")) a1 else ""`, y lo underground y de culto, del `r if (file.exists("data/info_artistas.parquet")) pct(nicho_(a0)) else "—"` al `r if (file.exists("data/info_artistas.parquet")) pct(nicho_(a1)) else "—"`. Cabe señalar que gran parte de mi nicho corresponde a bandas chilenas, las cuales tienen pocos oyentes a escala global aunque sean importantes dentro de la escena local.
 :::
 
+#### Cada artista, un punto
+
+Se presenta cada artista que he escuchado al menos 30 veces según sus oyentes en Last.fm, de modo de ver dónde se ubica la escena local dentro de cada familia de géneros.
+
+```{r}
+#| label: nicho-beeswarm
+#| eval: !expr file.exists("data/info_artistas.parquet") && tiene_tags
+#| fig-height: 5.4
+# Enjambre (beeswarm): cada punto es un artista con 30 escuchas mías o más, ubicado según sus oyentes en
+# Last.fm (escala logarítmica) y agrupado por la familia de su género principal; el tamaño es cuánto lo escucho
+pacman::p_load(vipor)
+genero_artista <- escuchas %>%
+  filter(!is.na(genero)) %>%
+  count(artista, genero) %>%
+  group_by(artista) %>%
+  slice_max(n, n = 1, with_ties = FALSE) %>%
+  ungroup() %>%
+  select(artista, genero)
+pais_artista <- escuchas %>% filter(!is.na(pais)) %>% distinct(artista, pais)
+enjambre <- con_oyentes %>%
+  filter(mias >= 30) %>%
+  inner_join(genero_artista, by = "artista") %>%
+  left_join(pais_artista, by = "artista") %>%
+  mutate(chileno = coalesce(pais == "Chile", FALSE))
+#### filas: las familias de género (familia_de); las de menos de 15 artistas van a "Otros géneros"
+familias_enjambre <- enjambre %>% mutate(familia = familia_de(genero)) %>% count(familia) %>%
+  filter(n >= 15, familia != "Otros géneros") %>% arrange(n) %>% pull(familia)
+#### ggplotly no traduce la posición del enjambre: el desplazamiento vertical se calcula con vipor (el mismo de ggbeeswarm)
+enjambre <- enjambre %>%
+  mutate(familia = familia_de(genero)
+         ,fila = factor(if_else(familia %in% familias_enjambre, familia, "Otros géneros"), levels = c("Otros géneros", familias_enjambre))) %>%
+  group_by(fila) %>%
+  mutate(x = oyentes, desvio = vipor::offsetX(log10(oyentes), method = "quasirandom", adjust = 0.6)
+         ,y = as.integer(fila) + 0.42 * desvio / max(abs(desvio), 1e-9)) %>%
+  ungroup()
+
+p <- ggplot(enjambre, aes(x, y)) +
+  geom_vline(xintercept = c(1e4, 1e5, 1e6), color = "#e2e1dc", linewidth = 0.4) +
+  geom_point(aes(size = mias, color = chileno
+                 ,text = paste0("<b>", artista, "</b><br>", fila, if_else(chileno, " · chileno", "")
+                                ,"<br>", format(oyentes, big.mark = ".", decimal.mark = ","), " oyentes en Last.fm<br>", format(mias, big.mark = ".", decimal.mark = ","), " escuchas mías"))
+             ,alpha = 0.75, stroke = 0) +
+  scale_color_manual(values = c(`TRUE` = verde, `FALSE` = gris), labels = c(`TRUE` = "Chilenos", `FALSE` = "Del resto del mundo"), name = NULL) +
+  scale_size(range = c(1.3, 9), guide = "none") +
+  scale_x_log10(breaks = c(1e3, 1e4, 1e5, 1e6, 1e7), labels = c("1 mil", "10 mil", "100 mil", "1 millón", "10 millones")) +
+  scale_y_continuous(breaks = seq_along(levels(enjambre$fila)), labels = levels(enjambre$fila)) +
+  labs(title = "Mis artistas entre los oyentes de Last.fm"
+       ,subtitle = "Cada punto es un artista con 30 escuchas mías o más; más a la derecha, más oyentes; más grande, más lo escucho"
+       ,x = NULL, y = NULL)
+interactivo(p)
+
+#### para el texto: mediana de oyentes de chilenos y extranjeros, y los más escuchados en cada extremo
+mediana_oy <- enjambre %>% group_by(chileno) %>% summarise(med = median(oyentes))
+fila_nicho <- enjambre %>% group_by(fila) %>% summarise(med = median(oyentes), n = n()) %>% filter(fila != "Otros géneros")
+grande_chico <- enjambre %>% filter(oyentes < 1e4) %>% slice_max(mias, n = 3, with_ties = FALSE)
+oy_txt <- function(x) if (x >= 1e6) paste(coma(x / 1e6, 1), "millones") else paste(format(redondear(x / 1000), big.mark = ".", decimal.mark = ","), "mil")
+grande_masivo <- enjambre %>% filter(oyentes >= 1e6) %>% slice_max(mias, n = 3, with_ties = FALSE)
+```
+
+::: {.callout-note appearance="simple" icon="false"}
+**¿Qué me dice?** `r if (exists("enjambre")) paste0("Se presentan los ", nrow(enjambre), " artistas que he escuchado al menos 30 veces, y es posible dar cuenta de que el artista chileno típico tiene unos ", oy_txt(mediana_oy$med[mediana_oy$chileno]), " oyentes en Last.fm, frente a los ", oy_txt(mediana_oy$med[!mediana_oy$chileno]), " del resto, lo cual indica que buena parte de lo más de nicho que escucho corresponde a la escena local. En cuanto a los géneros, el más de nicho es el ", tolower(fila_nicho$fila[which.min(fila_nicho$med)]), " (mediana de ", oy_txt(min(fila_nicho$med)), " oyentes) y el más masivo, el ", tolower(fila_nicho$fila[which.max(fila_nicho$med)]), " (", oy_txt(max(fila_nicho$med)), "). Por otro lado, entre los artistas con menos de 10 mil oyentes los que más escucho son ", y_lista(grande_chico$artista), ", mientras que entre los masivos, con más de un millón, destacan ", y_lista(grande_masivo$artista), ".") else "—"`
+:::
+
 #### Joyas escondidas
 
 ```{r}
@@ -1708,6 +1771,225 @@ tabla(pandemia, titulo = "Mi música en tres tiempos"
         ,top      = colDef(name = "Mis 5 artistas", minWidth = 280)
       ))
 ```
+
+#### El estallido social
+
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+Una serie de tiempo interrumpida compara la tendencia que venía antes de un hecho con la que sigue después, de modo que separa un cambio real de lo que igual habría ocurrido (Wagner y otros, 2002; Bernal, Cummins y Gasparrini, 2017). Se estima un salto en el nivel justo después del hecho y un cambio en la pendiente, y aquí se agrega la pandemia como un segundo hecho, ya que llegó pocos meses después del 18 de octubre de 2019. La literatura sobre música y movimientos sociales describe cómo las protestas reactivan canciones y escenas locales (Eyerman y Jamison, 1998), lo cual en Chile se vio con «El derecho de vivir en paz» y con la escena punk y de cumbia en las marchas.
+:::
+
+```{r}
+#| label: estallido
+#| fig-height: 4.6
+# Serie de tiempo interrumpida (regresión segmentada con errores AR(1)) sobre tres medidas mensuales:
+# % de escuchas de artistas chilenos, % de escuchas con letra en español y % con letra más cercana
+# a la idea ancla "Protesta e injusticia" que a cualquier otra (vectores de 03.2 y 03.4)
+source("R/letras.R")
+letras_18o <- leer_parquet("data/letras.parquet") %>% filter(!is.na(letra)) %>%
+  mutate(idioma = detectar_idioma(letra)) %>% select(artista, cancion, idioma)
+anclas_18o <- leer_parquet("data/embeddings_anclas.parquet")
+vec_18o <- leer_parquet("data/embeddings_letras.parquet")
+m_anclas <- as.matrix(select(anclas_18o, starts_with("e")))
+m_letras <- as.matrix(select(vec_18o, starts_with("e")))
+#### similitud coseno con cada idea; la canción es "de protesta" si esa es su idea más cercana
+norma <- function(m) m / sqrt(rowSums(m^2))
+cercana <- max.col(norma(m_letras) %*% t(norma(m_anclas)))
+protesta_18o <- vec_18o %>% transmute(artista, cancion, protesta = anclas_18o$idea[cercana] == "Protesta e injusticia")
+
+estallido <- as_date("2019-10-18")
+inicio_pandemia <- as_date("2020-03-18"); fin_pandemia <- as_date("2021-09-30")
+serie_18o <- escuchas %>%
+  left_join(letras_18o, by = c("artista", "cancion")) %>%
+  left_join(protesta_18o, by = c("artista", "cancion")) %>%
+  group_by(mes) %>%
+  summarise(n = n()
+            ,chilenos = if (tiene_tags) mean(pais[!is.na(pais)] == "Chile") else NA_real_
+            ,espanol = mean(idioma[!is.na(idioma)] == "Español")
+            ,protesta = mean(protesta[!is.na(protesta)])) %>%
+  filter(mes > min(mes), mes < max(mes)) %>%
+  mutate(t = row_number()
+         ,despues = mes >= floor_date(estallido, "month")
+         ,t_despues = pmax(0, t - t[which(despues)[1]]) / 12
+         ,pandemia = mes >= floor_date(inicio_pandemia, "month") & mes <= fin_pandemia
+         ,across(c(chilenos, espanol, protesta), ~ ifelse(n < 0.1 * habitual, NA_real_, .x)))
+
+#### un modelo por medida: tendencia + salto + cambio de pendiente + pandemia, con errores AR(1)
+medidas_18o <- c(chilenos = "Artistas chilenos", espanol = "Letras en español", protesta = "Letras cercanas a la protesta")
+efectos_18o <- imap_dfr(medidas_18o, function(nombre, v) {
+  x <- cbind(t = serie_18o$t / 12, despues = as.numeric(serie_18o$despues), t_despues = serie_18o$t_despues
+             ,pandemia = as.numeric(serie_18o$pandemia))
+  ajuste <- tryCatch(arima(serie_18o[[v]], order = c(1, 0, 0), xreg = x, method = "ML"), error = function(e) NULL)
+  if (is.null(ajuste)) return(tibble())
+  ee <- sqrt(diag(ajuste$var.coef))
+  tibble(medida = nombre
+         ,salto = ajuste$coef["despues"], salto_ee = ee["despues"]
+         ,pendiente = ajuste$coef["t_despues"], pendiente_ee = ee["t_despues"]
+         ,pandemia = ajuste$coef["pandemia"], pandemia_ee = ee["pandemia"])
+}) %>%
+  mutate(salto_sig = abs(salto / salto_ee) > 1.96, pendiente_sig = abs(pendiente / pendiente_ee) > 1.96
+         ,pandemia_sig = abs(pandemia / pandemia_ee) > 1.96)
+
+#### slope chart: el año antes del estallido frente a los días entre el estallido y la pandemia (corte al día exacto)
+escuchas_18o <- escuchas %>%
+  filter(dia >= estallido - years(1), dia < inicio_pandemia) %>%
+  left_join(letras_18o, by = c("artista", "cancion")) %>%
+  left_join(protesta_18o, by = c("artista", "cancion")) %>%
+  mutate(tramo = if_else(dia < estallido, "12 meses antes", "Del 18-O a la pandemia"))
+protesta_top_18o <- escuchas_18o %>%
+  filter(tramo == "Del 18-O a la pandemia", protesta) %>%
+  count(artista, sort = TRUE) %>%
+  slice_head(n = 3)
+antes_despues <- escuchas_18o %>%
+  group_by(tramo) %>%
+  summarise(chilenos = if (tiene_tags) mean(pais[!is.na(pais)] == "Chile") else NA_real_
+            ,espanol = mean(idioma[!is.na(idioma)] == "Español")
+            ,protesta = mean(protesta[!is.na(protesta)])) %>%
+  pivot_longer(-tramo, names_to = "v", values_to = "valor") %>%
+  mutate(medida = medidas_18o[v], tramo = factor(tramo, levels = c("12 meses antes", "Del 18-O a la pandemia")))
+
+p <- ggplot(antes_despues, aes(tramo, valor, group = medida, color = medida
+                               ,text = paste0("<b>", medida, "</b><br>", tramo, ": ", pct(valor), " de las escuchas"))) +
+  geom_line(linewidth = 1.2) +
+  geom_point(size = 3) +
+  geom_text(data = filter(antes_despues, tramo == "Del 18-O a la pandemia")
+            ,aes(label = paste0(medida, " (", pct(valor), ")")), hjust = 0, nudge_x = 0.06, size = 3.2, color = tinta) +
+  geom_text(data = filter(antes_despues, tramo == "12 meses antes")
+            ,aes(label = pct(valor)), hjust = 1, nudge_x = -0.06, size = 3.2, color = tinta) +
+  scale_color_manual(values = c(verde, morado, rosado), guide = "none") +
+  scale_y_continuous(labels = pct, limits = c(0, NA)) +
+  scale_x_discrete(expand = expansion(add = c(0.6, 1.6))) +
+  labs(title = "Lo que cambió con el estallido"
+       ,subtitle = "% de las escuchas en los 12 meses antes del 18 de octubre de 2019 y entre esa fecha y el inicio de la pandemia"
+       ,x = NULL, y = NULL)
+interactivo(p)
+```
+
+```{r}
+#| label: estallido-tabla
+fmt_efecto <- function(x, ee, sig) ifelse(is.na(x), "—", paste0(ifelse(x >= 0, "+", "−"), coma(abs(x) * 100, 1), " pp", ifelse(sig, " ✓", "")))
+tabla(efectos_18o %>% transmute(medida
+                               ,salto = fmt_efecto(salto, salto_ee, salto_sig)
+                               ,pendiente = fmt_efecto(pendiente, pendiente_ee, pendiente_sig)
+                               ,pandemia = fmt_efecto(pandemia, pandemia_ee, pandemia_sig))
+      ,titulo = "Serie de tiempo interrumpida: qué cambió con el 18-O, descontando la tendencia"
+      ,subtitulo = "Salto en el nivel después del estallido, cambio de la pendiente por año y efecto de la pandemia, en puntos porcentuales (✓ = significativo al 95%)"
+      ,columnas = list(medida = colDef(name = "Medida", minWidth = 170), salto = colDef(name = "Salto tras el 18-O")
+                       ,pendiente = colDef(name = "Cambio de pendiente (por año)"), pandemia = colDef(name = "Pandemia")))
+
+#### texto: cifras del slope chart y lectura de la serie interrumpida según qué resulta significativo
+valor_18o <- function(v, tramo_) antes_despues$valor[antes_despues$v == v & antes_despues$tramo == tramo_]
+pp_18o <- function(x) coma(abs(x) * 100, 1)
+ef_18o <- function(m) filter(efectos_18o, medida == m)
+esp_18o <- ef_18o("Letras en español"); chi_18o <- ef_18o("Artistas chilenos")
+rango_chi <- serie_18o %>% filter(mes >= floor_date(estallido, "month") - months(12), mes < floor_date(estallido, "month")) %>%
+  pull(chilenos) %>% range(na.rm = TRUE)
+pr_antes <- valor_18o("protesta", "12 meses antes"); pr_despues <- valor_18o("protesta", "Del 18-O a la pandemia")
+pand_sig <- filter(efectos_18o, pandemia_sig, pandemia < 0)
+texto_18o <- paste0(
+  "Entre el 18 de octubre de 2019 y el inicio de la pandemia, los artistas chilenos pasaron de un ", pct(valor_18o("chilenos", "12 meses antes"))
+  ," a un ", pct(valor_18o("chilenos", "Del 18-O a la pandemia")), " de mis escuchas y las letras en español, de un "
+  ,pct(valor_18o("espanol", "12 meses antes")), " a un ", pct(valor_18o("espanol", "Del 18-O a la pandemia")), ", mientras que las letras cercanas a la protesta "
+  ,if (abs(pr_despues - pr_antes) < 0.01) paste0("se mantuvieron en torno al ", pct(pr_despues), " (", coma(pr_antes * 100, 1), "% antes y ", coma(pr_despues * 100, 1), "% después)")
+   else paste0("pasaron de un ", pct(pr_antes), " a un ", pct(pr_despues))
+  ,", lo cual indica que el estallido me acercó a la música local y en mi idioma, aunque no a canciones que hablen directamente de protesta. "
+  ,"Al descontar la tendencia que ya venía y el efecto de la pandemia, "
+  ,if (nrow(esp_18o) && esp_18o$salto_sig) paste0("el salto de las letras en español (", pp_18o(esp_18o$salto), " puntos) resulta significativo"
+     ,if (esp_18o$pendiente_sig && esp_18o$pendiente < 0) paste0(", aunque luego se fue diluyendo a razón de ", pp_18o(esp_18o$pendiente), " puntos por año, por lo cual corresponde a un efecto acotado a los meses que siguieron al 18-O") else ""
+     ,". ")
+   else "ninguno de los saltos en las letras en español resulta significativo. "
+  ,if (nrow(chi_18o) && !chi_18o$salto_sig) paste0("En cuanto a los artistas chilenos, el alza de ", pp_18o(chi_18o$salto), " puntos no alcanza a ser significativa, ya que mes a mes su peso varía bastante (entre un "
+     ,pct(rango_chi[1]), " y un ", pct(rango_chi[2]), " en el año previo). ")
+   else if (nrow(chi_18o)) paste0("En cuanto a los artistas chilenos, el alza de ", pp_18o(chi_18o$salto), " puntos también resulta significativa. ") else ""
+  ,if (nrow(pand_sig)) paste0("Por otro lado, la pandemia se asocia a una baja de ", y_lista(paste0(pp_18o(pand_sig$pandemia), " puntos en ", tolower(pand_sig$medida))), ". ") else ""
+  ,if (nrow(protesta_top_18o)) paste0("Dentro de lo poco que sonó cercano a la protesta en esos meses destacan ", y_lista(protesta_top_18o$artista), ". ") else ""
+  ,"Cabe tener en consideración que entre el estallido y la pandemia hay apenas cinco meses, por lo cual separar ambos hechos tiene un margen de error importante, y que la medida de protesta depende de las letras disponibles y de su cercanía a una sola idea ancla."
+)
+```
+
+::: {.callout-note appearance="simple" icon="false"}
+**¿Qué me dice?** `r if (exists("texto_18o")) texto_18o else "—"`
+:::
+
+#### Cuando Colo-Colo sale campeón
+
+`r as.character(ciro("colocolo", "ciro-lateral"))`Se revisa si mi música cambia en la semana en que Colo-Colo sale campeón de la liga, considerando los cuatro títulos que caen dentro de mi historial.
+
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+Un estudio de eventos compara lo que ocurre justo después de un hecho con lo que venía ocurriendo antes, y repite la comparación en varios casos para ver si el patrón se sostiene. Los triunfos del equipo propio se asocian a un mejor ánimo en los días siguientes (Hirt y otros, 1992), y en este caso se revisa si eso se nota en la música. Dado que solo hay cuatro títulos, cada diferencia se compara con la de 2.000 grupos de cuatro fechas tomadas al azar (una prueba de placebo), de modo de saber si el cambio es más grande de lo que ocurre en cualquier semana.
+:::
+
+```{r}
+#| label: colocolo
+#| eval: !expr tiene_tags
+# Títulos de liga de Colo-Colo dentro del historial (fecha en que se aseguró el campeonato, según Wikipedia).
+# Se compara la semana que parte el día del título con las cuatro semanas anteriores
+titulos_cc <- tibble(titulo = c("Clausura 2014", "Transición 2017", "Primera División 2022", "Primera División 2024")
+                     ,fecha = as_date(c("2014-04-13", "2017-12-09", "2022-10-23", "2024-11-10")))
+por_dia_cc <- escuchas %>%
+  left_join(animo_por_artista(tags), by = "artista") %>%
+  group_by(dia) %>%
+  summarise(n = n(), valencia_s = sum(valencia, na.rm = TRUE), energia_s = sum(energia, na.rm = TRUE)
+            ,con_animo = sum(!is.na(valencia)), chilenos_s = sum(pais == "Chile", na.rm = TRUE), con_pais = sum(!is.na(pais))) %>%
+  complete(dia = seq(min(dia), max(dia), by = "day"), fill = list(n = 0, valencia_s = 0, energia_s = 0, con_animo = 0, chilenos_s = 0, con_pais = 0))
+#### diferencia entre la semana del evento y las cuatro anteriores, para cualquier fecha
+efecto_cc <- function(f) {
+  ventana <- function(desde, hasta) filter(por_dia_cc, dia >= desde, dia <= hasta) %>%
+    summarise(por_dia = mean(n), valencia = sum(valencia_s) / sum(con_animo), energia = sum(energia_s) / sum(con_animo)
+              ,chilenos = sum(chilenos_s) / sum(con_pais))
+  despues <- ventana(f, f + 6); antes <- ventana(f - 28, f - 1)
+  tibble(por_dia_antes = antes$por_dia, por_dia_despues = despues$por_dia
+         ,d_por_dia = despues$por_dia / antes$por_dia - 1, d_valencia = despues$valencia - antes$valencia
+         ,d_energia = despues$energia - antes$energia, d_chilenos = despues$chilenos - antes$chilenos)
+}
+efectos_cc <- titulos_cc %>% mutate(map_dfr(fecha, efecto_cc))
+promedio_cc <- efectos_cc %>% summarise(across(starts_with("d_"), mean))
+#### placebo: 2.000 grupos de cuatro fechas al azar (con al menos 4 semanas previas y sin los títulos)
+set.seed(2026)
+fechas_posibles <- por_dia_cc %>% filter(dia >= min(dia) + 28, dia <= max(dia) - 6, n > 0) %>% pull(dia)
+fechas_posibles <- fechas_posibles[!fechas_posibles %in% unlist(map(titulos_cc$fecha, ~ .x + -28:6))]
+efecto_azar <- tibble(dia = sample(fechas_posibles, 1500)) %>% mutate(map_dfr(dia, efecto_cc)) %>% filter(if_all(starts_with("d_"), is.finite))
+placebo_cc <- map_dfr(1:2000, function(i) efecto_azar %>% slice_sample(n = 4) %>% summarise(across(starts_with("d_"), mean)))
+#### p bilateral: qué tan seguido el azar da una diferencia promedio igual o más grande
+p_cc <- map_dbl(names(promedio_cc), ~ mean(abs(placebo_cc[[.x]]) >= abs(promedio_cc[[.x]])))
+names(p_cc) <- names(promedio_cc)
+
+fmt_d <- function(x, d = 2) paste0(ifelse(x >= 0, "+", "−"), coma(abs(x), d))
+tabla(efectos_cc %>% transmute(titulo, fecha = fmt_fecha(fecha)
+                              ,por_dia = paste0(coma(por_dia_antes, 0), " → ", coma(por_dia_despues, 0))
+                              ,valencia = fmt_d(d_valencia), energia = fmt_d(d_energia)
+                              ,chilenos = paste0(fmt_d(d_chilenos * 100, 1), " pp")) %>%
+        bind_rows(tibble(titulo = "Promedio", fecha = "", por_dia = paste0(fmt_d(promedio_cc$d_por_dia * 100, 0), "%")
+                         ,valencia = fmt_d(promedio_cc$d_valencia), energia = fmt_d(promedio_cc$d_energia)
+                         ,chilenos = paste0(fmt_d(promedio_cc$d_chilenos * 100, 1), " pp")))
+      ,titulo = "La semana después de cada título, frente a las cuatro anteriores"
+      ,subtitulo = paste0("Escuchas por día, cambio en la valencia y la energía (escala de -1 a 1) y en el % de artistas chilenos. ",
+                          "Probabilidad de ver un promedio así al azar: escuchas ", pct(p_cc["d_por_dia"]), ", valencia ", pct(p_cc["d_valencia"])
+                          ,", energía ", pct(p_cc["d_energia"]), ", chilenos ", pct(p_cc["d_chilenos"]))
+      ,columnas = list(titulo = colDef(name = "Título", minWidth = 160, style = list(fontWeight = 600)), fecha = colDef(name = "Fecha", minWidth = 110)
+                       ,por_dia = colDef(name = "Escuchas por día"), valencia = colDef(name = "Valencia"), energia = colDef(name = "Energía")
+                       ,chilenos = colDef(name = "Chilenos")))
+
+#### texto: cambios promedio, su comparación con el placebo y si algún cambio tiene el mismo signo en los cuatro títulos
+sig_cc <- names(p_cc)[p_cc < 0.05]
+nombres_cc <- c(d_por_dia = "las escuchas por día", d_valencia = "la valencia", d_energia = "la energía", d_chilenos = "el peso de los chilenos")
+mismo_signo <- names(promedio_cc)[map_lgl(names(promedio_cc), ~ length(unique(sign(efectos_cc[[.x]]))) == 1)]
+sube_baja <- function(x) if (x >= 0) "subió" else "bajó"
+texto_cc <- paste0(
+  "En la semana que siguió a los cuatro títulos de liga, mis escuchas por día cambiaron en promedio un ", fmt_d(promedio_cc$d_por_dia * 100, 0), "%, la valencia "
+  ,sube_baja(promedio_cc$d_valencia), " ", coma(abs(promedio_cc$d_valencia)), " y la energía ", sube_baja(promedio_cc$d_energia), " ", coma(abs(promedio_cc$d_energia))
+  ,", mientras que el peso de los artistas chilenos ", sube_baja(promedio_cc$d_chilenos), " ", coma(abs(promedio_cc$d_chilenos) * 100, 1), " puntos. "
+  ,if (length(sig_cc)) paste0("Al compararlo con 2.000 grupos de cuatro fechas al azar, el cambio en ", y_lista(nombres_cc[sig_cc])
+     ," resulta poco probable por azar, lo cual indica que los títulos sí se notan en lo que escucho. ")
+   else paste0("Sin embargo, ninguno de estos cambios se aleja de lo que ocurre en una semana cualquiera, ya que la probabilidad de ver un promedio así al azar va de un "
+     ,pct(min(p_cc)), " a un ", pct(max(p_cc)), ", por lo cual es posible concluir que los títulos de Colo-Colo no dejan una marca clara en mi música. ")
+  ,if (length(setdiff(mismo_signo, sig_cc))) paste0("Cabe señalar que ", y_lista(nombres_cc[setdiff(mismo_signo, sig_cc)])
+     ," se ", if (length(setdiff(mismo_signo, sig_cc)) > 1) "movieron" else "movió", " en la misma dirección en los cuatro títulos, lo cual podría indicar un patrón, aunque con solo cuatro casos no alcanza para afirmarlo.") else ""
+)
+```
+
+::: {.callout-note appearance="simple" icon="false"}
+**¿Qué me dice?** `r if (exists("texto_cc")) texto_cc else "—"`
+:::
 
 :::
 
@@ -3520,6 +3802,85 @@ interactivo(p)
 ::: {.callout-note appearance="simple" icon="false"}
 **¿Qué me dice?** `r paste0("La mediana es de ", miles(redondear(median(curvas$dias_mitad))), " días. Respecto a los extremos, un ", pct(resumen_ritmo$share[resumen_ritmo$ritmo == "En los primeros 6 meses"]), " de estos artistas alcanzó la mitad de sus escuchas durante los primeros seis meses, entre los cuales se encuentran ", resumen_ritmo$ejemplos[resumen_ritmo$ritmo == "En los primeros 6 meses"], ", mientras que un ", pct(resumen_ritmo$share[resumen_ritmo$ritmo == "Más de 5 años"]), " demoró más de cinco años, tal como ocurre con ", resumen_ritmo$ejemplos[resumen_ritmo$ritmo == "Más de 5 años"], ". Cabe señalar que los artistas que conozco hace más tiempo tienen mayor margen para demorar.")`
 :::
+
+#### La vida de un disco
+
+::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
+La atención que recibe algo nuevo suele caer con el tiempo, pero no siempre de la misma forma. Si cae como una exponencial, el interés se pierde a un ritmo constante y se agota rápido; si cae como una ley de potencia, la caída es fuerte al principio y luego se vuelve muy lenta, de modo que queda una cola larga de escuchas que dura años. Wixted y Ebbesen (1991) mostraron que el olvido humano sigue mejor una ley de potencia, y Crane y Sornette (2008) encontraron lo mismo en la atención a videos en internet. Aquí se revisa cuál de las dos describe mejor cómo dejo de escuchar un disco.
+:::
+
+```{r}
+#| label: vida-disco
+#| fig-height: 4.4
+# Discos con 50 escuchas o más en sus dos primeros años: escuchas por semana desde que lo descubrí,
+# como % de sus escuchas en esos dos años. Se comparan dos curvas de decaimiento
+#### el descubrimiento es el primer día con 3 escuchas o más del disco: una canción suelta de pasada no cuenta
+semanas_max <- 104
+inicio_discos <- escuchas %>%
+  filter(!is.na(album), album != "") %>%
+  count(artista, album, dia) %>%
+  filter(n >= 3) %>%
+  group_by(artista, album) %>%
+  summarise(inicio_disco = min(dia), .groups = "drop")
+discos_vida <- escuchas %>%
+  inner_join(inicio_discos, by = c("artista", "album")) %>%
+  filter(inicio_disco > min(dia) + 30, inicio_disco <= ultimo_dia - 7 * semanas_max, dia >= inicio_disco) %>%
+  mutate(semana = as.integer(as.numeric(dia - inicio_disco) %/% 7)) %>%
+  filter(semana < semanas_max) %>%
+  group_by(artista, album) %>%
+  filter(n() >= 50) %>%
+  count(artista, album, semana) %>%
+  complete(semana = 0:(semanas_max - 1), fill = list(n = 0)) %>%
+  mutate(share = n / sum(n), acumulado = cumsum(n) / sum(n)) %>%
+  ungroup()
+curva_media <- discos_vida %>% group_by(semana) %>% summarise(share = mean(share))
+#### ajuste por mínimos cuadrados en escala logarítmica (solo semanas con escuchas)
+ajuste_exp <- lm(log(share) ~ semana, data = filter(curva_media, share > 0))
+ajuste_pot <- lm(log(share) ~ log(semana + 1), data = filter(curva_media, share > 0))
+error_de <- function(ajuste) sqrt(mean((exp(predict(ajuste, curva_media)) - curva_media$share)^2))
+errores_vida <- c(Exponencial = error_de(ajuste_exp), `Ley de potencia` = error_de(ajuste_pot))
+mejor_vida <- names(which.min(errores_vida))
+curva_media <- curva_media %>%
+  mutate(ajuste = exp(predict(if (mejor_vida == "Exponencial") ajuste_exp else ajuste_pot, curva_media)))
+primer_mes <- sum(curva_media$share[curva_media$semana < 4])
+mitad_semanas <- discos_vida %>% group_by(artista, album) %>% summarise(sem = min(semana[acumulado >= 0.5]), .groups = "drop")
+#### los que desafían la curva: más escuchas en el segundo año; los fugaces: más en el primer mes
+por_disco <- discos_vida %>% group_by(artista, album) %>%
+  summarise(segundo_anio = sum(share[semana >= 52]), primer_mes = sum(share[semana < 4]), total = sum(n), .groups = "drop")
+duraderos <- slice_max(por_disco, segundo_anio, n = 3, with_ties = FALSE)
+fugaces <- slice_max(por_disco, primer_mes, n = 3, with_ties = FALSE)
+#### texto: los títulos se muestran sin "(Remastered)", "[Deluxe]" y similares
+disco_corto <- function(d) paste0("*", str_remove(d$album, "\\s*[\\(\\[].*$"), "* de ", d$artista)
+mejora_vida <- 1 - min(errores_vida) / max(errores_vida)
+texto_vida <- paste0(
+  "En los ", nrow(por_disco), " discos analizados, el primer mes concentra en promedio un ", pct(primer_mes)
+  ," de las escuchas de sus dos primeros años y la primera semana, por sí sola, un ", pct(curva_media$share[1])
+  ,", mientras que la mitad de esas escuchas se alcanza, en la mediana, en la semana ", median(mitad_semanas$sem) + 1, ". "
+  ,"La curva que mejor describe la caída corresponde a la ", tolower(mejor_vida), " (con un error ", pct(mejora_vida), " menor que la otra)"
+  ,if (mejor_vida == "Ley de potencia") ", lo cual indica que después del golpe inicial mis discos se quedan sonando de a poco durante mucho tiempo, tal como ocurre con el olvido en la memoria humana. "
+   else ", lo cual indica que mis discos se agotan a un ritmo parejo y que, pasado el entusiasmo inicial, dejan de sonar bastante rápido. "
+  ,"Cabe señalar que ninguna de las dos curvas alcanza a capturar la primera semana, que es bastante más intensa de lo que ambas predicen. "
+  ,"Respecto a los que desafían la curva, ", y_lista(disco_corto(duraderos)), " tuvieron la mayor parte de sus escuchas en el segundo año (entre un "
+  ,pct(min(duraderos$segundo_anio)), " y un ", pct(max(duraderos$segundo_anio)), "), lo cual da cuenta de discos que volví a descubrir tiempo después, "
+  ,"mientras que los más fugaces son ", y_lista(disco_corto(fugaces)), ", que concentraron casi todas sus escuchas en el primer mes."
+)
+
+p <- ggplot(curva_media, aes(semana)) +
+  geom_col(aes(y = share, text = paste0("<b>Semana ", semana + 1, "</b><br>", pct(share), " de las escuchas de un disco típico")), fill = "#cfcec9", width = 0.9) +
+  geom_line(aes(y = ajuste, group = 1, text = paste0("Curva ajustada (", tolower(mejor_vida), "): ", pct(ajuste))), color = verde, linewidth = 1.1) +
+  scale_y_continuous(labels = pct, expand = expansion(mult = c(0, 0.05))) +
+  scale_x_continuous(breaks = seq(0, 104, 13), labels = function(x) paste0("sem. ", x + 1)) +
+  labs(title = "Cómo se apaga un disco"
+       ,subtitle = paste0("% de las escuchas de sus dos primeros años que cae en cada semana (promedio de ", nrow(por_disco)
+                          ," discos); en verde, la curva que mejor ajusta: ", tolower(mejor_vida))
+       ,x = NULL, y = NULL)
+interactivo(p)
+```
+
+::: {.callout-note appearance="simple" icon="false"}
+**¿Qué me dice?** `r if (exists("texto_vida")) texto_vida else "—"`
+:::
+
 
 #### Reencuentros
 

@@ -370,13 +370,53 @@ y la suma sobre los artistas da los artistas esperados. Se suma solo sobre los a
 
 **Limitaciones.** El historial parte en mis primeros veinte, por lo cual esa etapa está representada solo en parte y no hay datos de lo que escuchaba en la adolescencia. Los discos sin año en MusicBrainz quedan fuera, y los recopilatorios pueden figurar con un año más reciente que el de sus canciones.
 
+#### 🪧 El estallido social (serie de tiempo interrumpida)
+
+::: {.callout-note appearance="simple" icon="false"}
+**En simple.** Se dibuja la tendencia que venía antes del 18 de octubre de 2019 y se mide cuánto se aparta lo que vino después, descontando además la pandemia, que llegó cinco meses más tarde.
+:::
+
+**En detalle.** Regresión segmentada sobre tres series mensuales (Wagner y otros, 2002; Bernal, Cummins y Gasparrini, 2017): el % de escuchas de artistas chilenos, el % con letra en español y el % con letra más cercana a la idea ancla «Protesta e injusticia» que a cualquier otra (similitud coseno con los vectores de las letras, como en el reporte de letras). Cada modelo incluye la tendencia, un salto en el nivel desde octubre de 2019, un cambio de pendiente desde ese mes (por año) y un indicador de la pandemia (18-03-2020 al 30-09-2021), con errores AR(1) estimados por máxima verosimilitud (`arima`). Se excluyen el primer y el último mes, que están incompletos, y los meses con menos del 10% de las escuchas habituales. El gráfico compara los 12 meses anteriores al 18-O con los días entre el 18-O y el 18-03-2020, con el corte en el día exacto.
+
+**Limitaciones.** Entre el estallido y la pandemia hay solo cinco meses, por lo cual ambos efectos se separan con poca precisión. La serie mensual tiene un hueco entre julio y octubre de 2018. La medida de protesta depende de las letras disponibles y de una sola idea ancla.
+
+#### 🍂 La vida de un disco (curvas de decaimiento)
+
+::: {.callout-note appearance="simple" icon="false"}
+**En simple.** Desde el día en que descubro un disco se cuenta cuánto lo escucho cada semana durante dos años, y se revisa si el interés se apaga a un ritmo parejo o rápido al principio y lento después.
+:::
+
+**En detalle.** El descubrimiento de un disco es el primer día con tres escuchas o más de sus canciones, de modo que una canción suelta de pasada no cuenta. Se consideran los discos con 50 escuchas o más en sus primeras 104 semanas, descubiertos después del primer mes del historial y con dos años completos de datos. Cada semana se expresa como % de las escuchas del disco en esos dos años y se promedian los discos. A la curva promedio se le ajustan, por mínimos cuadrados en escala logarítmica, una exponencial ($\ln y = a + b\,t$) y una ley de potencia ($\ln y = a + b \ln(t + 1)$) (Wixted y Ebbesen, 1991; Crane y Sornette, 2008), y se elige la de menor raíz del error cuadrático medio en la escala original.
+
+**Limitaciones.** El ajuste en escala logarítmica da más peso a las semanas con pocas escuchas, y ninguna de las dos curvas captura bien la primera semana. Los discos que tienen versiones con nombres distintos (reediciones, ediciones de lujo) cuentan por separado.
+
+#### 🐝 Mis artistas entre los oyentes (enjambre)
+
+::: {.callout-note appearance="simple" icon="false"}
+**En simple.** Cada artista es un punto ubicado según sus oyentes en Last.fm, y los puntos se apilan sin taparse para que se vea dónde se concentran.
+:::
+
+**En detalle.** Se incluyen los artistas con 30 escuchas mías o más, con oyentes y género conocidos, agrupados por la familia de su género más frecuente (las familias con menos de 15 artistas van a «Otros géneros»). El eje de oyentes es logarítmico. El desplazamiento vertical de cada punto se calcula con el método cuasialeatorio de `vipor` (Sherrill-Mix y Clarke, 2017), el mismo que usa `ggbeeswarm`, y se escala para ocupar el ancho de cada fila. El texto compara la mediana de oyentes de los artistas chilenos y del resto, y la de cada familia.
+
+**Limitaciones.** Los oyentes de Last.fm reflejan a sus usuarios, que tienden a escuchar más rock y menos música urbana que el promedio, y no a todo el público.
+
+#### ⚽ Cuando Colo-Colo sale campeón (estudio de eventos con placebo)
+
+::: {.callout-note appearance="simple" icon="false"}
+**En simple.** Se compara la semana de cada título de liga con las cuatro semanas anteriores, y luego se revisa si esa diferencia es más grande que la de cualquier semana tomada al azar.
+:::
+
+**En detalle.** Se toman los cuatro títulos de liga dentro del historial, con la fecha en que se aseguró el campeonato según Wikipedia (13-04-2014, 09-12-2017, 23-10-2022 y 10-11-2024). Para cada uno se compara la semana que parte ese día con los 28 días anteriores en cuatro medidas: escuchas por día (cambio relativo), valencia y energía promedio de los artistas, y % de escuchas de artistas chilenos (Hirt y otros, 1992, sobre el ánimo tras los triunfos del equipo propio). Para la prueba de placebo se sortean 1.500 fechas con escuchas, fuera de las ventanas de los títulos, se forman 2.000 grupos de cuatro y se calcula la proporción de grupos cuyo cambio promedio es igual o mayor en valor absoluto que el de los títulos (prueba bilateral, semilla fija).
+
+**Limitaciones.** Con cuatro casos, solo un efecto grande podría distinguirse del azar. Las semanas de un título suelen caer a fin de año, cuando mi escucha ya cambia por otras razones.
+
 #### 📐 Modelos multivariados: Cox y regresión logística
 
 ::: {.callout-note appearance="simple" icon="false"}
 **En simple.** Dos modelos que miran varios factores a la vez, para saber el efecto de cada uno descontando el resto: qué hace que un artista se quede en mi vida y qué hace que una sesión traiga un artista nuevo.
 :::
 
-**En detalle.** *Cox.* Modelo de riesgos proporcionales (Cox, 1972; paquete `survival`) sobre los artistas con al menos 20 escuchas, con el mismo tiempo y abandono que Kaplan-Meier (sin escucharlo en el último año). Las variables son la familia de género (referencia: otros géneros), ser chileno, el logaritmo en base 10 de los oyentes en Last.fm, la valencia y la energía del artista, el logaritmo en base 2 de sus escuchas del primer mes y el año de llegada (por cada 5 años). Se informan las razones de riesgo $e^{eta}$ con intervalos de 95%, el índice de concordancia de Harrell y la prueba global de riesgos proporcionales de Grambsch y Therneau (`cox.zph`). *Regresión logística.* Sobre las sesiones de cinco canciones o más, la variable es si la sesión trae al menos un artista escuchado por primera vez, y los factores son la franja horaria (referencia: tarde), el fin de semana, el logaritmo en base 2 del largo, la valencia y la energía promedio, la lluvia (1 mm o más), la temperatura (por cada 5 °C), la pandemia y la tendencia anual. Se informan las razones de odds con intervalos de Wald, y la validación entrena con todos los años salvo los dos últimos y mide el AUC en esos dos años (por rangos, equivalente a la U de Mann-Whitney).
+**En detalle.** *Cox.* Modelo de riesgos proporcionales (Cox, 1972; paquete `survival`) sobre los artistas con al menos 20 escuchas, con el mismo tiempo y abandono que Kaplan-Meier (sin escucharlo en el último año). Las variables son la familia de género (referencia: otros géneros), ser chileno, el logaritmo en base 10 de los oyentes en Last.fm, la valencia y la energía del artista, el logaritmo en base 2 de sus escuchas del primer mes y el año de llegada (por cada 5 años). Se informan las razones de riesgo $e^{\beta}$ con intervalos de 95%, el índice de concordancia de Harrell y la prueba global de riesgos proporcionales de Grambsch y Therneau (`cox.zph`). *Regresión logística.* Sobre las sesiones de cinco canciones o más, la variable es si la sesión trae al menos un artista escuchado por primera vez, y los factores son la franja horaria (referencia: tarde), el fin de semana, el logaritmo en base 2 del largo, la valencia y la energía promedio, la lluvia (1 mm o más), la temperatura (por cada 5 °C), la pandemia y la tendencia anual. Se informan las razones de odds con intervalos de Wald, y la validación entrena con todos los años salvo los dos últimos y mide el AUC en esos dos años (por rangos, equivalente a la U de Mann-Whitney).
 
 **Limitaciones.** Son modelos de asociación, no de causa. En Cox, el abandono se define con una regla propia (un año sin escuchar) y los artistas sin ánimo u oyentes quedan fuera. En la logística, las sesiones de un mismo día no son independientes, por lo cual los intervalos son algo optimistas.
 
