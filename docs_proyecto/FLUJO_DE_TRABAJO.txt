@@ -615,7 +615,7 @@ HISTORIAL DE CAMBIOS DEL FLUJO
               180 días. Primera corrida con N_REFRESCO=5000 (todos los artistas).
   06-12-2026  Last.fm exige Pro al dueño de la clave para leer su API desde el
               01-12-2026 (error 33, HTTP 403): escuchas, etiquetas y oyentes quedan
-              en su última descarga (escuchas hasta el 29-11). verificar_acceso_lastfm()
+              en su última descarga (escuchas hasta el 27-11). verificar_acceso_lastfm()
               (R/datos.R) corta con código 3 y descargar_todo.sh no lo reintenta.
               La corrida mensual del 02-12 se cortó en seco a las 9:34 (PC apagado o
               sesión cerrada): los renders figuran "OK" sin ejecutarse y no publicó.
@@ -627,3 +627,9 @@ HISTORIAL DE CAMBIOS DEL FLUJO
               leyenda TRUE/FALSE del enjambre, eje "sem. 105", espacios de format()
               en tablas con signo y "misma dirección" medida con los decimales
               visibles. En corto de nicho, momentos y obsesiones; FUENTES.md al día.
+              Segunda pasada de textos: mensual con aviso de datos cortados (hasta
+              el 27-11), variación por día, género repetido, días en plural, ánimo en
+              cinco tramos, era sin número y proyección sin días faltantes; general
+              con 15 oraciones largas divididas (mediana 29 -> 27 palabras), el género
+              más estacional, la era que abarca toda una etapa y el odds ratio de la
+              valencia traducido a un cambio de 0,1.

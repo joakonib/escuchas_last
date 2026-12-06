@@ -704,7 +704,7 @@ interactivo(p)
 #### Tendencia y estaciones
 
 ::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
-La descomposición STL (Cleveland y otros, 1990) separa una serie en tres partes: la tendencia, que muestra hacia dónde va en el largo plazo; la estacionalidad, que se repite cada año en los mismos meses, y un resto que no sigue ninguno de los dos patrones. A partir de ella, Wang, Smith y Hyndman (2006) proponen medir la fuerza de cada parte entre 0 y 1, según cuánto de la variación explica frente al resto. Para pronosticar se comparan tres métodos en los últimos doce meses, que se esconden al modelo, es decir, Holt-Winters, que extrapola la tendencia y las estaciones, repetir el mismo mes del año anterior y usar el promedio del último año.
+La descomposición STL (Cleveland y otros, 1990) separa una serie en tres partes. La tendencia muestra hacia dónde va en el largo plazo, la estacionalidad se repite cada año en los mismos meses y el resto corresponde a lo que no sigue ninguno de los dos patrones. A partir de ella, Wang, Smith y Hyndman (2006) proponen medir la fuerza de cada parte entre 0 y 1, según cuánto de la variación explica frente al resto. Para pronosticar se comparan tres métodos en los últimos doce meses, que se esconden al modelo, es decir, Holt-Winters, que extrapola la tendencia y las estaciones, repetir el mismo mes del año anterior y usar el promedio del último año.
 :::
 
 ```{r}
@@ -1280,7 +1280,7 @@ Bourdieu (1979) entendía el gusto como una marca de clase, en donde las élites
 :::
 
 ::: {.callout-note appearance="simple" icon="false"}
-**¿Cómo se mide?** Contar cuántos géneros escuché no resulta suficiente, ya que si en un año escuché 50 géneros, pero el 95% fue metal, difícilmente se podría hablar de un gusto omnívoro. Por lo tanto, utilizo el número efectivo de géneros, una medida de diversidad que proviene de la ecología y de la teoría de la información (corresponde al exponencial de la entropía de Shannon), la cual responde a cuántos géneros igual de escuchados equivale mi mezcla real.
+**¿Cómo se mide?** Contar cuántos géneros escuché no resulta suficiente, ya que si en un año escuché 50 géneros, pero el 95% fue metal, difícilmente se podría hablar de un gusto omnívoro. Por lo tanto, utilizo el número efectivo de géneros, una medida de diversidad que proviene de la ecología y de la teoría de la información (corresponde al exponencial de la entropía de Shannon). Esta medida responde a cuántos géneros igual de escuchados equivale mi mezcla real.
 
 - Si escuchara **un solo género**, el índice sería **1**.
 - Si repartiera mis escuchas **en partes iguales entre 30 géneros**, sería **30**.
@@ -1437,7 +1437,7 @@ interactivo(p)
 nuevo_ini <- first(nuevo_anual); nuevo_fin <- last(nuevo_anual)
 ```
 
-**¿Qué me dice?** En `r nuevo_ini$anio` las canciones que escuchaba por primera vez eran en promedio el `r pct(nuevo_ini$nuevas)` de cada sesión, mientras que en `r nuevo_fin$anio` bajaron al `r pct(nuevo_fin$nuevas)`, y el `r pct(nuevo_fin$sin_nuevo)` de mis sesiones de ese año no tuvo ninguna canción nueva. Respecto al orden, lo nuevo aparece algo más hacia el final de la sesión (`r pct(nuevo_tercio$nuevas[nuevo_tercio$tercio == "final"])` de canciones nuevas en el último tercio frente a `r pct(nuevo_tercio$nuevas[nuevo_tercio$tercio == "inicio"])` en el primero), lo cual podría indicar que suelo partir con lo conocido y después me doy espacio para probar. Cabe tener en consideración que una canción cuenta como nueva solo la primera vez que la escucho, por lo cual con los años es esperable que la proporción baje a medida que crece lo que ya conozco, y parte de la caída se explica por eso.
+**¿Qué me dice?** En `r nuevo_ini$anio` las canciones que escuchaba por primera vez eran en promedio el `r pct(nuevo_ini$nuevas)` de cada sesión, mientras que en `r nuevo_fin$anio` bajaron al `r pct(nuevo_fin$nuevas)`, y el `r pct(nuevo_fin$sin_nuevo)` de mis sesiones de ese año no tuvo ninguna canción nueva. Respecto al orden, lo nuevo aparece algo más hacia el final de la sesión (`r pct(nuevo_tercio$nuevas[nuevo_tercio$tercio == "final"])` de canciones nuevas en el último tercio frente a `r pct(nuevo_tercio$nuevas[nuevo_tercio$tercio == "inicio"])` en el primero), lo cual podría indicar que suelo partir con lo conocido y después me doy espacio para probar. Cabe tener en consideración que una canción cuenta como nueva solo la primera vez que la escucho. Por lo tanto, es esperable que la proporción baje a medida que crece lo que ya conozco, lo cual explica parte de la caída.
 
 #### Descubrir a igual esfuerzo
 
@@ -1557,7 +1557,7 @@ interactivo(p)
 ```
 
 ::: {.callout-note appearance="simple" icon="false"}
-**¿Qué me dice?** `r if (exists("efectos_logit")) { mas <- filter(efectos_logit, lectura == "Más exploración") %>% arrange(desc(or)); menos <- filter(efectos_logit, lectura == "Menos exploración") %>% arrange(or); paste0("De mis ", miles(nrow(sesiones_logit)), " sesiones de cinco canciones o más, un ", pct(mean(sesiones_logit$nuevo)), " trajo al menos un artista nuevo. Al considerar todos los factores a la vez, ", if (nrow(mas)) paste0("lo que más aumenta la probabilidad de explorar es «", tolower(mas$nombre[1]), "», con una razón de odds de ", coma(mas$or[1], 2)) else "ningún factor aumenta la exploración de forma clara", if (nrow(menos)) paste0(", mientras que lo que más la reduce es «", tolower(menos$nombre[1]), "», con ", coma(menos$or[1], 2)) else "", ". ", if (nrow(filter(efectos_logit, termino %in% c("lluviaTRUE", "temp5"), lectura == "Sin efecto claro")) == 2) "El clima no tiene un efecto claro, lo cual es coherente con lo visto en la sección del clima. " else "", "En los dos últimos años, que el modelo no vio al entrenar, distingue las sesiones con artista nuevo de las demás con un AUC de ", coma(auc_logit, 2), ", ", if (auc_logit >= 0.7) "lo cual indica una capacidad de predicción aceptable." else if (auc_logit >= 0.6) "lo cual indica una capacidad de predicción modesta, ya que buena parte de lo que me lleva a explorar no queda en estos datos." else "lo cual indica que estos factores dicen poco de cuándo exploro.") } else "—"`
+**¿Qué me dice?** `r if (exists("efectos_logit")) { mas <- filter(efectos_logit, lectura == "Más exploración") %>% arrange(desc(or)); menos <- filter(efectos_logit, lectura == "Menos exploración") %>% arrange(or); paste0("De mis ", miles(nrow(sesiones_logit)), " sesiones de cinco canciones o más, un ", pct(mean(sesiones_logit$nuevo)), " trajo al menos un artista nuevo. Al considerar todos los factores a la vez, ", if (nrow(mas)) paste0("lo que más aumenta la probabilidad de explorar es «", tolower(mas$nombre[1]), "», con una razón de odds de ", coma(mas$or[1], 2), if (mas$termino[1] %in% c("valencia", "energia")) paste0(" (+1 es la mitad de toda la escala, por lo cual un cambio más habitual, de 0,1, sube las odds de explorar en un ", pct(mas$or[1]^0.1 - 1), ")") else "") else "ningún factor aumenta la exploración de forma clara", if (nrow(menos)) paste0(", mientras que lo que más la reduce es «", tolower(menos$nombre[1]), "», con ", coma(menos$or[1], 2)) else "", ". ", if (nrow(filter(efectos_logit, termino %in% c("lluviaTRUE", "temp5"), lectura == "Sin efecto claro")) == 2) "El clima no tiene un efecto claro, lo cual es coherente con lo visto en la sección del clima. " else "", "En los dos últimos años, que el modelo no vio al entrenar, distingue las sesiones con artista nuevo de las demás con un AUC de ", coma(auc_logit, 2), ", ", if (auc_logit >= 0.7) "lo cual indica una capacidad de predicción aceptable." else if (auc_logit >= 0.6) "lo cual indica una capacidad de predicción modesta, ya que buena parte de lo que me lleva a explorar no queda en estos datos." else "lo cual indica que estos factores dicen poco de cuándo exploro.") } else "—"`
 :::
 
 :::
@@ -1568,7 +1568,7 @@ interactivo(p)
 `r en_corto[["genealogia"]]`
 :::
 
-Para cada artista que escuché al menos 20 veces busqué quién venía sonando durante las tres horas anteriores a su primera escucha, y consideré como padrino al que más sonó en esa ventana. De esta manera se puede armar una cadena de descubrimientos, aunque cabe señalar que se trata de una cercanía en el tiempo y no de una causa, ya que el modo aleatorio o una playlist también pueden poner a dos artistas uno detrás del otro.
+Para cada artista que escuché al menos 20 veces busqué quién venía sonando durante las tres horas anteriores a su primera escucha, y consideré como padrino al que más sonó en esa ventana. De esta manera se puede armar una cadena de descubrimientos. Cabe señalar que se trata de una cercanía en el tiempo y no de una causa, ya que el modo aleatorio o una playlist también pueden poner a dos artistas uno detrás del otro.
 
 ```{r}
 #| label: genealogia
@@ -1737,7 +1737,7 @@ interactivo(p)
 ```
 
 ::: {.callout-note appearance="simple" icon="false"}
-**¿Qué me dice?** `r as.character(ciro("cumbia", "ciro-lateral"))``r if (exists("alza_est")) paste0("La mayor alza corresponde a ", tolower(alza_est$genero), " en ", tolower(alza_est$estacion), ", con un ", pct(alza_est$dif), " sobre su promedio, mientras que la mayor baja se observa en ", tolower(baja_est$genero), " durante ", tolower(baja_est$estacion), ", con un ", pct(abs(baja_est$dif)), " bajo su promedio. Cabe señalar que estas diferencias resumen todo el historial, por lo cual no necesariamente se repiten todos los años.") else "—"`
+**¿Qué me dice?** `r as.character(ciro("cumbia", "ciro-lateral"))``r if (exists("alza_est")) paste0(if (identical(alza_est$genero, baja_est$genero)) paste0("El género más estacional es el ", tolower(alza_est$genero), ", ya que en ", tolower(alza_est$estacion), " sube un ", pct(alza_est$dif), " sobre su promedio y en ", tolower(baja_est$estacion), " baja un ", pct(abs(baja_est$dif)), ", lo cual da cuenta de que hay música que asocio a una época del año.") else paste0("La mayor alza corresponde a ", tolower(alza_est$genero), " en ", tolower(alza_est$estacion), ", con un ", pct(alza_est$dif), " sobre su promedio, mientras que la mayor baja se observa en ", tolower(baja_est$genero), " durante ", tolower(baja_est$estacion), ", con un ", pct(abs(baja_est$dif)), " bajo su promedio."), " Cabe señalar que estas diferencias resumen todo el historial, por lo cual no necesariamente se repiten todos los años.") else "—"`
 :::
 
 #### Pandemia
@@ -1777,7 +1777,7 @@ tabla(pandemia, titulo = "Mi música en tres tiempos"
 #### El estallido social
 
 ::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
-Una serie de tiempo interrumpida compara la tendencia que venía antes de un hecho con la que sigue después, de modo que separa un cambio real de lo que igual habría ocurrido (Wagner y otros, 2002; Bernal, Cummins y Gasparrini, 2017). Se estima un salto en el nivel justo después del hecho y un cambio en la pendiente, y aquí se agrega la pandemia como un segundo hecho, ya que llegó pocos meses después del 18 de octubre de 2019. La literatura sobre música y movimientos sociales describe cómo las protestas reactivan canciones y escenas locales (Eyerman y Jamison, 1998), lo cual en Chile se vio con «El derecho de vivir en paz» y con la escena punk y de cumbia en las marchas.
+Una serie de tiempo interrumpida compara la tendencia que venía antes de un hecho con la que sigue después, de modo que separa un cambio real de lo que igual habría ocurrido (Wagner y otros, 2002; Bernal, Cummins y Gasparrini, 2017). Para ello se estima un salto en el nivel justo después del hecho y un cambio en la pendiente. Aquí se agrega la pandemia como un segundo hecho, ya que llegó pocos meses después del 18 de octubre de 2019. Por su parte, la literatura sobre música y movimientos sociales describe cómo las protestas reactivan canciones y escenas locales (Eyerman y Jamison, 1998). En Chile esto se vio con «El derecho de vivir en paz» y con la escena punk y de cumbia en las marchas.
 :::
 
 ```{r}
@@ -1890,10 +1890,10 @@ pand_sig <- filter(efectos_18o, pandemia_sig, pandemia < 0)
 texto_18o <- paste0(
   "Entre el 18 de octubre de 2019 y el inicio de la pandemia, los artistas chilenos pasaron de un ", pct(valor_18o("chilenos", "12 meses antes"))
   ," a un ", pct(valor_18o("chilenos", "Del 18-O a la pandemia")), " de mis escuchas y las letras en español, de un "
-  ,pct(valor_18o("espanol", "12 meses antes")), " a un ", pct(valor_18o("espanol", "Del 18-O a la pandemia")), ", mientras que las letras cercanas a la protesta "
+  ,pct(valor_18o("espanol", "12 meses antes")), " a un ", pct(valor_18o("espanol", "Del 18-O a la pandemia")), ". En cambio, las letras cercanas a la protesta "
   ,if (abs(pr_despues - pr_antes) < 0.01) paste0("se mantuvieron en torno al ", pct(pr_despues), " (", coma(pr_antes * 100, 1), "% antes y ", coma(pr_despues * 100, 1), "% después)")
    else paste0("pasaron de un ", pct(pr_antes), " a un ", pct(pr_despues))
-  ,", lo cual indica que el estallido me acercó a la música local y en mi idioma, aunque no a canciones que hablen directamente de protesta. "
+  ,". Lo cual indica que el estallido me acercó a la música local y en mi idioma, aunque no a canciones que hablen directamente de protesta. "
   ,"Al descontar la tendencia que ya venía y el efecto de la pandemia, "
   ,if (nrow(esp_18o) && esp_18o$salto_sig) paste0("el salto de las letras en español (", pp_18o(esp_18o$salto), " puntos) resulta significativo"
      ,if (esp_18o$pendiente_sig && esp_18o$pendiente < 0) paste0(", aunque luego se fue diluyendo a razón de ", pp_18o(esp_18o$pendiente), " puntos por año, por lo cual corresponde a un efecto acotado a los meses que siguieron al 18-O") else ""
@@ -1904,7 +1904,7 @@ texto_18o <- paste0(
    else if (nrow(chi_18o)) paste0("En cuanto a los artistas chilenos, el alza de ", pp_18o(chi_18o$salto), " puntos también resulta significativa. ") else ""
   ,if (nrow(pand_sig)) paste0("Por otro lado, la pandemia se asocia a una baja de ", y_lista(paste0(pp_18o(pand_sig$pandemia), " puntos en ", tolower(pand_sig$medida))), ". ") else ""
   ,if (nrow(protesta_top_18o)) paste0("Dentro de lo poco que sonó cercano a la protesta en esos meses destacan ", y_lista(protesta_top_18o$artista), ". ") else ""
-  ,"Cabe tener en consideración que entre el estallido y la pandemia hay apenas cinco meses, por lo cual separar ambos hechos tiene un margen de error importante, y que la medida de protesta depende de las letras disponibles y de su cercanía a una sola idea ancla."
+  ,"Cabe tener en consideración que entre el estallido y la pandemia hay apenas cinco meses, por lo cual separar ambos hechos tiene un margen de error importante. Asimismo, la medida de protesta depende de las letras disponibles y de su cercanía a una sola idea ancla."
 )
 ```
 
@@ -1917,7 +1917,7 @@ texto_18o <- paste0(
 `r as.character(ciro("colocolo", "ciro-lateral"))`Se revisa si mi música cambia en la semana en que Colo-Colo sale campeón de la liga, considerando los cuatro títulos que caen dentro de mi historial.
 
 ::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
-Un estudio de eventos compara lo que ocurre justo después de un hecho con lo que venía ocurriendo antes, y repite la comparación en varios casos para ver si el patrón se sostiene. Los triunfos del equipo propio se asocian a un mejor ánimo en los días siguientes (Hirt y otros, 1992), y en este caso se revisa si eso se nota en la música. Dado que solo hay cuatro títulos, cada diferencia se compara con la de 2.000 grupos de cuatro fechas tomadas al azar (una prueba de placebo), de modo de saber si el cambio es más grande de lo que ocurre en cualquier semana.
+Un estudio de eventos compara lo que ocurre justo después de un hecho con lo que venía ocurriendo antes, y repite la comparación en varios casos para ver si el patrón se sostiene. Los triunfos del equipo propio se asocian a un mejor ánimo en los días siguientes (Hirt y otros, 1992), y en este caso se revisa si eso se nota en la música. Dado que solo hay cuatro títulos, cada diferencia se compara con la de 2.000 grupos de cuatro fechas tomadas al azar, lo que se conoce como prueba de placebo. De esta manera se sabe si el cambio es más grande que el de una semana cualquiera.
 :::
 
 ```{r}
@@ -2063,7 +2063,7 @@ interactivo(p)
 - 🙂 **Valencia**: qué tan **positiva o negativa** se siente la música. Va de −1 (triste, oscura, melancólica; p. ej. el doom de Black Sabbath) a +1 (alegre, luminosa; p. ej. la cumbia de Chico Trujillo).
 - ⚡ **Energía**: qué tan **activadora o calmada** es. Va de −1 (tranquila, suave; p. ej. ambient o folk) a +1 (intensa, rápida, fuerte; p. ej. hardcore o thrash).
 
-Al combinarlas se obtienen cuatro estados, que corresponden a la música eufórica (alegre y enérgica), serena (alegre y calma), melancólica (triste y calma) y tensa (triste y enérgica), los cuales se calculan a partir de las etiquetas de ánimo que los usuarios de Last.fm asignan a cada artista.
+Al combinarlas se obtienen cuatro estados, que corresponden a la música eufórica (alegre y enérgica), serena (alegre y calma), melancólica (triste y calma) y tensa (triste y enérgica). Estos se calculan a partir de las etiquetas de ánimo que los usuarios de Last.fm asignan a cada artista.
 :::
 
 ```{r}
@@ -2612,7 +2612,7 @@ if (tiene_edad) {
 #### Las eras en mi vida
 
 ::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
-La psicología del desarrollo describe la adultez emergente, entre los 18 y los 29 años, como una etapa de exploración de la identidad (Arnett, 2000), y los estudios de gusto musical muestran que la apertura a géneros nuevos es alta en esos años y luego tiende a asentarse (Bonneville-Roussy y otros, 2013). Por lo tanto, resulta interesante ver si mis eras musicales calzan con mis etapas de vida o si avanzan por su cuenta.
+La psicología del desarrollo describe la adultez emergente, entre los 18 y los 29 años, como una etapa de exploración de la identidad (Arnett, 2000). Asimismo, los estudios de gusto musical muestran que la apertura a géneros nuevos es alta en esos años y luego tiende a asentarse (Bonneville-Roussy y otros, 2013). Por lo tanto, resulta interesante ver si mis eras musicales calzan con mis etapas de vida o si avanzan por su cuenta.
 :::
 
 ```{r}
@@ -2657,7 +2657,7 @@ tabla(etapa_era %>% group_by(etapa) %>% summarise(escuchas = sum(n)) %>%
 ```
 
 ::: {.callout-note appearance="simple" icon="false"}
-**¿Qué me dice?** `r if (tiene_edad) paste0("Mi historial cubre ", nrow(dominante_etapa), " etapas de mi vida. En ", en_frase(dominante_etapa$etapa[1]), " predomina la era «", dominante_etapa$era_nombre[1], "», con un ", pct(dominante_etapa$share[1]), " de las escuchas, mientras que en ", en_frase(last(dominante_etapa$etapa)), " manda «", last(dominante_etapa$era_nombre), "», con un ", pct(last(dominante_etapa$share)), ". ", if (n_distinct(dominante_etapa$era_nombre) == nrow(dominante_etapa)) "Cada etapa tiene una era distinta como principal, lo cual indica que mis cambios de gusto acompañaron bastante de cerca los cambios de etapa." else "Algunas etapas comparten la misma era principal, lo cual indica que mis eras no siempre coinciden con mis etapas de vida y que ciertos gustos atraviesan más de una.", " Cabe señalar que el primer tramo del historial no parte al inicio de la etapa, por lo cual esa etapa está representada solo en parte.") else "—"`
+**¿Qué me dice?** `r if (tiene_edad) paste0("Mi historial cubre ", nrow(dominante_etapa), " etapas de mi vida. En ", en_frase(dominante_etapa$etapa[1]), " predomina la era «", dominante_etapa$era_nombre[1], "», con un ", pct(dominante_etapa$share[1]), " de las escuchas, mientras que en ", en_frase(last(dominante_etapa$etapa)), " manda «", last(dominante_etapa$era_nombre), "»", if (last(dominante_etapa$share) >= 0.995) ", que abarca toda esa etapa. " else paste0(", con un ", pct(last(dominante_etapa$share)), ". "), if (n_distinct(dominante_etapa$era_nombre) == nrow(dominante_etapa)) "Cada etapa tiene una era distinta como principal, lo cual indica que mis cambios de gusto acompañaron bastante de cerca los cambios de etapa." else "Algunas etapas comparten la misma era principal, lo cual indica que mis eras no siempre coinciden con mis etapas de vida y que ciertos gustos atraviesan más de una.", " Cabe señalar que el primer tramo del historial no parte al inicio de la etapa, por lo cual esa etapa está representada solo en parte.") else "—"`
 :::
 
 #### ¿Se me cierra el gusto?
@@ -3076,7 +3076,7 @@ interactivo(p)
 #### 🤖 ¿Puede una máquina adivinar cuándo escucho?
 
 ::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
-Probé cinco técnicas de clasificación para adivinar en qué momento escuché cada canción (horario laboral, noche o fin de semana) a partir de cómo es la música, la temporada y cuánto tiempo llevo escuchando a cada artista, sin usar nunca la hora ni el día. Cada una se evalúa con artistas que no vio durante el entrenamiento, con el fin de que no pueda acertar memorizándolos. El detalle de cada técnica se encuentra en la [metodología](metodologia.html#modelos).
+Probé cinco técnicas de clasificación para adivinar en qué momento escuché cada canción (horario laboral, noche o fin de semana). Para ello usan cómo es la música, la temporada y cuánto tiempo llevo escuchando a cada artista, sin usar nunca la hora ni el día. Cada una se evalúa con artistas que no vio durante el entrenamiento, con el fin de que no pueda acertar memorizándolos. El detalle de cada técnica se encuentra en la [metodología](metodologia.html#modelos).
 :::
 
 ```{r}
@@ -3664,11 +3664,11 @@ cf$intensa <- music$share[str_starts(as.character(music$dimension), "Intensa")]
 
 *Esta lectura es lúdica, ya que los estudios hablan de tendencias promedio en muchas personas y no de diagnósticos individuales.*
 
-`r as.character(ciro("encuestas", "ciro-lateral"))`Con un `r pct(cf$intensa)` de música intensa según el modelo MUSIC (Rentfrow y otros, 2011), mi perfil se ubica casi por completo en lo intenso y rebelde. Al respecto, Rentfrow y Gosling (2003) encontraron que quienes prefieren el rock, lo alternativo y el metal puntúan más alto en apertura a la experiencia, y que dicha preferencia no se asocia a mayor neuroticismo ni a menor amabilidad, lo cual va en contra del estereotipo. Asimismo, North (2008) señala que quienes escuchan metal se parecen bastante a quienes escuchan música clásica, ya que tienden a ser personas creativas, tranquilas consigo mismas y algo introvertidas.
+`r as.character(ciro("encuestas", "ciro-lateral"))`Con un `r pct(cf$intensa)` de música intensa según el modelo MUSIC (Rentfrow y otros, 2011), mi perfil se ubica casi por completo en lo intenso y rebelde. Al respecto, Rentfrow y Gosling (2003) encontraron que quienes prefieren el rock, lo alternativo y el metal puntúan más alto en apertura a la experiencia. Además, dicha preferencia no se asocia a mayor neuroticismo ni a menor amabilidad, lo cual va en contra del estereotipo. Asimismo, North (2008) señala que quienes escuchan metal se parecen bastante a quienes escuchan música clásica, ya que tienden a ser personas creativas, tranquilas consigo mismas y algo introvertidas.
 
 Respecto al ánimo, todos mis años caen en el cuadrante tenso y oscuro, con valencia negativa y energía alta. En este sentido, la investigación sobre la paradoja de la música triste (Vuoskoski y otros, 2012) indica que quienes disfrutan este tipo de música tienden a puntuar más alto en empatía y apertura. Por su parte, Sharman y Dingle (2015) observaron que escuchar música extrema después de enojarse no aumenta la rabia, ya que ayuda a procesarla y sube las emociones positivas. Mis días más oscuros, con el doom de Cathedral, Black Sabbath y Witchfinder General, se encuentran todos entre 2013 y 2017, mientras que los más luminosos corresponden a la cumbia de Chico Trujillo y La Floripondio.
 
-La energía de lo que escucho bajó de `r coma2(a_ini$energia)` en `r a_ini$anio` a `r coma2(a_fin$energia)` en `r a_fin$anio`, mientras que la valencia subió de `r coma2(a_ini$valencia)` a `r coma2(a_fin$valencia)`. Esto también se observa en las eras, ya que comencé con el doom de Saint Vitus y Godflesh, seguí con el heavy metal de Black Sabbath mezclado con Tom Waits y Amenra, y desde mediados de 2018 encadeno tres eras de post-punk, que corresponden a la de IDLES, la de Black Country, New Road y la actual de Fontaines D.C. Por lo tanto, sigo dentro de lo intenso, aunque de una manera más melódica y menos extrema.
+La energía de lo que escucho bajó de `r coma2(a_ini$energia)` en `r a_ini$anio` a `r coma2(a_fin$energia)` en `r a_fin$anio`, mientras que la valencia subió de `r coma2(a_ini$valencia)` a `r coma2(a_fin$valencia)`. Esto también se observa en las eras, ya que comencé con el doom de Saint Vitus y Godflesh y seguí con el heavy metal de Black Sabbath mezclado con Tom Waits y Amenra. Desde mediados de 2018, en cambio, encadeno tres eras de post-punk, que corresponden a la de IDLES, la de Black Country, New Road y la actual de Fontaines D.C. Por lo tanto, sigo dentro de lo intenso, aunque de una manera más melódica y menos extrema.
 
 Durante la pandemia escuché cerca de un tercio menos, con `r redondear(pan$por_dia[pan$periodo == "Pandemia"])` escuchas al día frente a las `r redondear(pan$por_dia[pan$periodo == "Antes"])` de antes, lo cual da cuenta de que la música está bastante ligada a la rutina, a trabajar y a moverme, más que al tiempo libre. Con posterioridad a la pandemia subí a `r redondear(pan$por_dia[pan$periodo == "Después"])` escuchas al día, y la música chilena pasó de un `r pct(pan$chilenos[pan$periodo == "Antes"])` a un `r pct(pan$chilenos[pan$periodo == "Después"])`.
 
@@ -3823,7 +3823,7 @@ interactivo(p)
 #### La vida de un disco
 
 ::: {.callout-tip .teoria appearance="simple" icon="false" collapse="true" title="📚 La teoría detrás"}
-La atención que recibe algo nuevo suele caer con el tiempo, pero no siempre de la misma forma. Si cae como una exponencial, el interés se pierde a un ritmo constante y se agota rápido; si cae como una ley de potencia, la caída es fuerte al principio y luego se vuelve muy lenta, de modo que queda una cola larga de escuchas que dura años. Wixted y Ebbesen (1991) mostraron que el olvido humano sigue mejor una ley de potencia, y Crane y Sornette (2008) encontraron lo mismo en la atención a videos en internet. Aquí se revisa cuál de las dos describe mejor cómo dejo de escuchar un disco.
+La atención que recibe algo nuevo suele caer con el tiempo, pero no siempre de la misma forma. Si cae como una exponencial, el interés se pierde a un ritmo constante y se agota rápido. En cambio, si cae como una ley de potencia, la caída es fuerte al principio y luego se vuelve muy lenta, de modo que queda una cola larga de escuchas que dura años. Wixted y Ebbesen (1991) mostraron que el olvido humano sigue mejor una ley de potencia, y Crane y Sornette (2008) encontraron lo mismo en la atención a videos en internet. Aquí se revisa cuál de las dos describe mejor cómo dejo de escuchar un disco.
 :::
 
 ```{r}

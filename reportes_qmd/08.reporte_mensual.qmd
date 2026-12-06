@@ -91,8 +91,10 @@ top_can <- mes %>% count(artista, cancion, sort = TRUE)
 variacion <- if (n_distinct(anterior$dia) < 10) {
   "mes anterior con pocos registros"
 } else {
-  v <- nrow(mes) / nrow(anterior) - 1
-  paste0(ifelse(v >= 0, "+", ""), pct(v), " vs. mes anterior")
+  #### por día: compara bien meses de 30 y 31 días y no castiga un mes cuyos datos se cortaron antes
+  dias_mes <- as.numeric(min(fin, max(todas$dia)) - inicio) + 1
+  v <- (nrow(mes) / dias_mes) / (nrow(anterior) / days_in_month(inicio - months(1))) - 1
+  paste0(ifelse(v >= 0, "+", ""), pct(v), " al día vs. mes anterior")
 }
 dia_top <- mes %>% count(dia) %>% slice_max(n, n = 1, with_ties = FALSE)
 dias_con_registro <- n_distinct(mes$dia)
@@ -115,6 +117,16 @@ aviso <- if (dias_con_registro < 10) {
       ,p(HTML(paste0("⚠️ Cabe señalar que este mes solo tiene escuchas registradas en ", dias_con_registro
                     ,ifelse(dias_con_registro == 1, " día", " días"), ", sumando Last.fm y Spotify, lo cual podría deberse a que "
                     ,"el <i>scrobbler</i> estuvo desconectado, por lo que las cifras subestiman lo escuchado."))))
+}
+
+#### si la descarga se cortó antes del fin de mes (p. ej. Last.fm sin acceso), se dice hasta cuándo hay datos
+ultimo_registro <- max(todas$dia)
+aviso_corte <- if (ultimo_registro < fin && ultimo_registro >= inicio) {
+  faltan <- as.numeric(fin - ultimo_registro)
+  div(class = "bienvenida"
+      ,p(HTML(paste0("⚠️ Cabe señalar que los datos llegan hasta el ", format(ultimo_registro, "%d-%m-%Y")
+                    ,", por lo cual ", ifelse(faltan == 1, "falta el último día", paste("faltan los últimos", faltan, "días"))
+                    ," del mes. Las cifras por día se calculan solo con los días que tienen datos."))))
 }
 
 tagList(
@@ -140,6 +152,7 @@ tagList(
                     ,"<a href='metodologia.html'>cómo está hecho</a>.")))
       ,p(HTML("🖱️ <b>Cómo leerlo:</b> pasa el mouse (o toca, en el celular) sobre los gráficos, cambia de pestaña en cada sección y ordena las tablas haciendo clic en sus columnas."))))
   ,aviso
+  ,aviso_corte
   ,div(class = "tiles"
     ,tile("🎵", miles(nrow(mes)), "canciones escuchadas", variacion)
     ,tile("⏱️", miles(redondear(sum(mes$minutos) / 60)), "horas de música")
@@ -306,7 +319,7 @@ mas_que_normal <- gen_mes %>% filter(n >= 10) %>% mutate(dif = share - share_his
 ```
 
 ::: {.callout-note appearance="simple" icon="false"}
-**¿Qué me dice?** `r as.character(ciro("audifonos", "ciro-lateral"))``r if (tiene_tags) paste0("El género del mes fue el ", tolower(g1$genero), ", con un ", pct(g1$share), " de lo que escuché frente a un ", pct(g1$share_hist), " en mi historia, mientras que el que más subió respecto de lo habitual fue el ", tolower(mas_que_normal$genero), ".") else ""`
+**¿Qué me dice?** `r as.character(ciro("audifonos", "ciro-lateral"))``r if (tiene_tags) paste0("El género del mes fue el ", tolower(g1$genero), ", con un ", pct(g1$share), " de lo que escuché frente a un ", pct(g1$share_hist), " en mi historia", if (identical(g1$genero, mas_que_normal$genero)) ", por lo cual además fue el que más subió respecto de lo habitual." else paste0(", mientras que el que más subió respecto de lo habitual fue el ", tolower(mas_que_normal$genero), " (", pct(mas_que_normal$share), " frente a un ", pct(mas_que_normal$share_hist), ").")) else ""`
 :::
 
 #### Países
@@ -354,11 +367,12 @@ p <- mes %>%
 interactivo(p)
 
 pico <- mes %>% count(semana, hora) %>% slice_max(n, n = 1, with_ties = FALSE)
+dias_plural <- c(lun = "lunes", mar = "martes", "mié" = "miércoles", jue = "jueves", vie = "viernes", "sáb" = "sábados", dom = "domingos")
 finde_mes <- mean(mes$semana %in% c("sáb", "dom"))
 ```
 
 ::: {.callout-note appearance="simple" icon="false"}
-**¿Qué me dice?** El momento con más música fue el `r pico$semana` a las `r pico$hora`:00, y los fines de semana sumaron el `r pct(finde_mes)` de las escuchas del mes, cuando si fuera parejo correspondería a un 29%.
+**¿Qué me dice?** El momento con más música fueron los `r dias_plural[as.character(pico$semana)]` a las `r pico$hora`:00, y los fines de semana sumaron el `r pct(finde_mes)` de las escuchas del mes, cuando si fuera parejo correspondería a un 29%.
 :::
 
 #### Día a día
@@ -624,9 +638,11 @@ otros <- filter(animo_meses, mes_id != inicio)
 p_val <- mean(otros$valencia < este$valencia)
 p_ene <- mean(otros$energia < este$energia)
 
-frase_val <- if (p_val <= 0.2) "🌑 de los más oscuros de mi historia" else
-  if (p_val >= 0.8) "☀️ de los más luminosos de mi historia" else "⛅ de ánimo intermedio"
-frase_ene <- if (p_ene >= 0.8) "⚡ muy intenso" else if (p_ene <= 0.2) "🌙 muy calmado" else "de energía media"
+#### cinco tramos según el percentil: con 27% el mes está en el tercio bajo y no al medio
+frase_val <- if (p_val <= 0.2) "🌑 de los más oscuros de mi historia" else if (p_val < 0.4) "🌥️ más bien oscuro" else
+  if (p_val >= 0.8) "☀️ de los más luminosos de mi historia" else if (p_val > 0.6) "🌤️ más bien luminoso" else "⛅ de ánimo intermedio"
+frase_ene <- if (p_ene >= 0.8) "⚡ muy intenso" else if (p_ene > 0.6) "más bien intenso" else
+  if (p_ene <= 0.2) "🌙 muy calmado" else if (p_ene < 0.4) "más bien calmado" else "de energía media"
 
 texto_animo <- div(class = "bienvenida"
     ,p(HTML(paste0("En ánimo fue un mes <b>", frase_val, "</b> (más alegre que el ", pct(p_val)
@@ -654,6 +670,11 @@ tagList(texto_animo, interactivo(p))
 #| label: era-mes
 #| eval: !expr tiene_tags && file.exists("data/resultados.rds")
 cent <- readRDS("data/resultados.rds")$eras_centroides
+#### "4. Post-punk (Black Country, New Road)" -> "del post-punk de Black Country, New Road"
+nombre_era <- function(x) {
+  x <- sub("[)]$", "", sub(" [(]", " de ", sub("^[0-9]+[.] *", "", x)))
+  paste0("del ", tolower(substr(x, 1, 1)), substring(x, 2))
+}
 if (is.null(cent)) {
   p("Falta renderizar el reporte general para conocer las eras.")
 } else {
@@ -667,8 +688,9 @@ if (is.null(cent)) {
     mutate(parecido = 1 - dist / max(dist), nombre = as.character(nombre))
   tagList(
     div(class = "bienvenida"
-        ,p(HTML(paste0("Por su mezcla de géneros, este mes se parece más a mi era <b>", dist_era$nombre[1]
-                      ,"</b>. Las eras salen del análisis de clusters del reporte general."))))
+        ,p(HTML(paste0("Por su mezcla de géneros, este mes se parece más a mi era <b>", nombre_era(dist_era$nombre[1]), "</b>"
+                      ,if (dist_era$era[1] != max(dist_era$era)) paste0(", más que a la actual, la ", nombre_era(dist_era$nombre[dist_era$era == max(dist_era$era)]), ", lo cual indica que el mes volvió a sonar como una etapa anterior") else ", que es la actual"
+                      ,". Las eras salen del análisis de clusters del reporte general."))))
     ,tabla(select(dist_era, nombre, parecido)
           ,columnas = list(
             nombre   = colDef(name = "Era", minWidth = 220)
@@ -683,7 +705,8 @@ if (is.null(cent)) {
 #| label: proyeccion
 anio_actual <- year(inicio)
 hasta_ahora <- todas %>% filter(year(dia) == anio_actual, dia <= fin)
-dias_pasados <- as.numeric(fin - as_date(paste0(anio_actual, "-01-01"))) + 1
+#### hasta el último día con datos: si la descarga se cortó, esos días no cuentan como días sin música
+dias_pasados <- as.numeric(min(fin, max(todas$dia)) - as_date(paste0(anio_actual, "-01-01"))) + 1
 ritmo <- nrow(hasta_ahora) / dias_pasados
 proyectado <- redondear(ritmo * (365 + leap_year(anio_actual)))
 anteriores <- todas %>% filter(year(dia) < anio_actual) %>% count(anio = year(dia))
@@ -692,7 +715,7 @@ puesto <- sum(anteriores$n > proyectado) + 1
 
 div(class = "bienvenida"
     ,p(HTML(paste0("🔮 A este ritmo, de ", redondear(ritmo), " canciones al día en lo que va de ", anio_actual
-                  ,", cerraría el año con unas <b>", miles(proyectado), " escuchas</b>, lo cual lo dejaría en el puesto "
+                  ,", cerraría el año con unas <b>", miles(redondear(proyectado, -2)), " escuchas</b>, lo cual lo dejaría en el puesto "
                   ,puesto, " de ", nrow(anteriores) + 1, " de mis años. Cabe señalar que mi récord sigue siendo ", mejor$anio
                   ,", con ", miles(mejor$n), " escuchas."))))
 ```
