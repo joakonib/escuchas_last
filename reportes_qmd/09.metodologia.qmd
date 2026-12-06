@@ -67,7 +67,7 @@ Los datos pasan por cinco etapas, las cuales se explican en cada pestaña. Cabe 
 `r as.character(ciro("audifonos", "ciro-lateral"))`Las escuchas provienen de dos fuentes. Por un lado, Last.fm registra cada canción que pongo (un *scrobble*), y su API (`user.getRecentTracks`, 200 escuchas por página) entrega el historial completo con la fecha, el artista, la canción, el álbum y sus identificadores de MusicBrainz. Por otro lado, los datos de mi cuenta de Spotify, que cubren el último año, permiten rellenar los meses en que Last.fm dejó de registrar y conocer la duración real de cada canción.
 
 - **Script:** `scripts/00.descargar_escuchas.R` → `data/escuchas.parquet`.
-- **Cada mes** se pide solo lo posterior a la última escucha guardada. Cuando se quiere revisar todo, se baja **desde cero** y se compara con un respaldo: mismo total, mismas escuchas y mismos meses.
+- **Cada mes** se pide lo posterior a la última escucha guardada, con siete días de solape para recoger los *scrobbles* que llegan atrasados (por ejemplo, los hechos sin conexión); lo repetido se descarta. Cuando se quiere revisar todo, se baja **desde cero** y se compara con un respaldo: mismo total, mismas escuchas y mismos meses.
 - **Huecos conocidos:** junio de 2016, junio a octubre de 2018 y julio a septiembre de 2026, cuando el *scrobbler* estuvo desconectado. El de 2026 se rellena con los datos de mi cuenta de Spotify (ver abajo), mientras que los de 2016 y 2018 quedan abiertos, ya que esos datos solo cubren el último año; en el gráfico de escuchas por mes aparecen marcados en gris claro.
 - **Cruce con Spotify:** `scripts/01.1.consolidar_escuchas.R` → `data/escuchas_consolidadas.parquet`, la base que usan todos los análisis, incluidas las etiquetas y las letras. De Spotify se toman las reproducciones de 30 segundos o más, la misma regla de Last.fm, y como Spotify registra la hora en que termina cada canción, se le resta lo escuchado para tener la hora de inicio. Cada escucha se cruza con Last.fm por artista y título normalizados (sin tildes, signos, paréntesis ni «Remaster»), primero a 10 minutos y luego a 6 horas, para los *scrobbles* que quedaron con la hora corrida. Last.fm manda, por lo cual una escucha de Spotify sin pareja se suma solo si Last.fm no registró nada en esos 10 minutos; si registró algo, casi siempre es la misma canción con otro nombre y se descarta para no duplicarla. Así, `r miles(fuentes["ambas"])` escuchas están en las dos fuentes y `r miles(fuentes["spotify"])` vienen solo de Spotify. Al comparar los meses rellenados (julio a septiembre de 2026) con los vecinos que Last.fm sí registró, el volumen diario, la franja horaria, el largo de las sesiones, los artistas y los géneros son prácticamente los mismos, lo cual indica que el relleno representa bien esos meses. Cabe tener en consideración dos límites: el relleno solo ve lo que escuché en Spotify (en los meses completos, lo registrado desde otras fuentes fue cerca del 3%), y en esos meses la proporción de fin de semana aparece algo más baja (7% contra 11%), lo cual podría deberse a escuchas fuera de Spotify.
 
@@ -77,6 +77,8 @@ Para todos los artistas que he escuchado (`r miles(n_artistas)` hoy, el 100% de 
 
 - **Script:** `scripts/02.descargar_tags.R` → `data/tags_artistas.parquet` y `data/info_artistas.parquet`.
 - De ahí salen el género, el país, el ánimo (valencia y energía) y la popularidad de cada artista.
+- **Actualización:** se consultan los artistas nuevos y se vuelven a pedir los consultados hace más de 180 días, partiendo por los más escuchados, ya que los oyentes y las etiquetas cambian con el tiempo.
+- **Acceso:** desde el 01-12-2026 Last.fm exige una suscripción Pro al dueño de la clave para leer datos de su API, por lo cual sin ella las escuchas, las etiquetas y los oyentes quedan en su última descarga.
 
 ### 3. Letras e imágenes
 
@@ -91,7 +93,7 @@ R procesa los datos y ajusta todos los modelos (`dplyr`, `tidyr`, `uwot`, `range
 
 ### 5. Publicación
 
-Cada día 1, una tarea programada de Windows ejecuta `actualizar.bat`, el cual descarga lo nuevo, regenera los reportes, los copia a `docs/` y los publica en GitHub Pages. Cada paso que puede fallar (APIs, render y git) se reintenta, y todo queda registrado en un log con la hora. El detalle de cada paso se encuentra en [el flujo de trabajo](flujo.html).
+Cada día 1, una tarea programada de Windows ejecuta `actualizar.bat`, el cual descarga lo nuevo con `scripts/descargar_todo.sh` (el mismo script que usa la corrida completa), regenera los reportes, los copia a `docs/` y los publica en GitHub Pages. Cada paso que puede fallar (APIs, render y git) se reintenta, y todo queda registrado en un log con la hora. El detalle de cada paso se encuentra en [el flujo de trabajo](flujo.html).
 
 :::
 

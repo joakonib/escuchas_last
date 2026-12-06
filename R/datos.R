@@ -101,3 +101,25 @@ normalizar <- function(x) {
     str_replace_all("[[:punct:]]", " ") %>%
     str_squish()
 }
+
+# Acceso a la API de Last.fm ------
+#### Una consulta de prueba antes de descargar. Si Last.fm niega el acceso por la clave
+#### (10: clave inválida, 26: clave suspendida, 33: el dueño de la clave necesita Last.fm Pro,
+#### exigido desde diciembre de 2026), el script termina con código 3 y descargar_todo.sh no
+#### lo reintenta. Un error de red no corta aquí: queda para los reintentos de siempre
+verificar_acceso_lastfm <- function(api_key) {
+  cuerpo <- tryCatch(
+    httr2::request("https://ws.audioscrobbler.com/2.0/") %>%
+      httr2::req_url_query(method = "artist.getinfo", artist = "Cher", api_key = api_key, format = "json") %>%
+      httr2::req_timeout(30) %>%
+      httr2::req_error(is_error = function(r) FALSE) %>%
+      httr2::req_perform() %>%
+      httr2::resp_body_json()
+    ,error = function(e) list()
+  )
+  if (isTRUE(cuerpo$error %in% c(10, 26, 33))) {
+    message("Last.fm no da acceso con esta clave (error ", cuerpo$error, "): ", cuerpo$message)
+    quit(save = "no", status = 3)
+  }
+  invisible(TRUE)
+}

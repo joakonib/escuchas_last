@@ -420,7 +420,7 @@ cambio <- function(v, tipo) {
   switch(tipo
          ,rel = paste0(ifelse(x >= base, "+", "−"), pct(abs(x / base - 1)))
          ,pp  = paste0(ifelse(x >= base, "+", "−"), redondear(abs(x - base) * 100), " pp")
-         ,dif = paste0(ifelse(x >= base, "+", "−"), coma(abs(x - base), 2)))
+         ,dif = paste0(ifelse(x >= base, "+", "−"), trimws(coma(abs(x - base), 2))))
 }
 #### lo mismo, pero para el texto: "un 12% más" o "un 8% menos"
 cambio_txt <- function(v) {

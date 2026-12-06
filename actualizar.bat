@@ -25,36 +25,14 @@ if errorlevel 1 (
   exit /b 1
 )
 
-rem 1. Datos (los scripts son incrementales: reintentar retoma donde quedo).
-rem Fallan por la red, asi que se reintentan hasta 4 veces.
-set MAXI=4
-if not exist data\respaldo mkdir data\respaldo
-copy /Y data\escuchas.parquet data\respaldo\escuchas_respaldo.parquet > nul
-call :reintentar "Escuchas" %RSCRIPT% scripts\00.descargar_escuchas.R
-rem Verificacion (paso 1.1): total no menor que el respaldo, rango, huecos y duplicados.
-rem Si quedaron menos escuchas, se restaura el respaldo.
-%RSCRIPT% scripts\01.verificar_escuchas.R data\respaldo\escuchas_respaldo.parquet >> %LOG% 2>&1
-if errorlevel 1 (
-  echo [%time%] Escuchas: menos que el respaldo, se restaura >> %LOG%
-  copy /Y data\respaldo\escuchas_respaldo.parquet data\escuchas.parquet > nul
-)
-rem Base consolidada (paso 1.2): Last.fm + Spotify en los huecos del scrobbler
-%RSCRIPT% scripts\01.1.consolidar_escuchas.R >> %LOG% 2>&1
-call :reintentar "Etiquetas" %RSCRIPT% scripts\02.descargar_tags.R
-call :reintentar "Letras" %RSCRIPT% scripts\03.descargar_letras.R
-rem Letras buscadas en la web (data\letras_web.json), solo donde LRCLIB no tiene
-%RSCRIPT% scripts\03.1.sumar_letras_web.R >> %LOG% 2>&1
-rem Instrumentales marcadas por Joaquin en input\letras_por_revisar.xlsx
-%RSCRIPT% scripts\03.3.marcar_instrumentales.R >> %LOG% 2>&1
-rem Embeddings de las letras (unico paso en Python, entorno .venv); incremental
-if exist .venv\Scripts\python.exe call :reintentar "Embeddings" .venv\Scripts\python.exe scripts\03.2.embeddings_letras.py
-rem Vectores de las ideas ancla del reporte de letras (scripts\anclas_letras.csv)
-if exist .venv\Scripts\python.exe call :reintentar "Anclas" .venv\Scripts\python.exe scripts\03.4.embeddings_anclas.py
-call :reintentar "Clima" %RSCRIPT% scripts\04.descargar_clima.R
-rem Audio de las canciones de mis playlists (ReccoBeats); incremental
-call :reintentar "Audio" %RSCRIPT% scripts\04.1.descargar_audio.R
-rem Anio de lanzamiento de cada disco (MusicBrainz, 1 consulta por segundo); incremental
-call :reintentar "Lanzamientos" %RSCRIPT% scripts\04.2.descargar_lanzamientos.R
+rem 1. Datos: descarga incremental de todas las bases con scripts\descargar_todo.sh (el mismo
+rem que usa flujo_nocturno.sh): respaldo y verificacion de escuchas, base consolidada con
+rem Spotify, etiquetas y oyentes, letras, embeddings, clima, audio y lanzamientos, cada paso
+rem con sus reintentos. El candado ya esta tomado aqui, por eso FLUJO_CANDADO_TOMADO=1.
+set FLUJO_CANDADO_TOMADO=1
+set LOG_DESCARGAS=data/logs/actualizacion.log
+"C:\Program Files\Git\bin\bash.exe" scripts/descargar_todo.sh
+if errorlevel 1 echo [%time%] Alguna descarga fallo: sigo con lo que hay >> %LOG%
 rem Chequeo de letras (paso 2.1): queda en el log
 %RSCRIPT% scripts\05.chequear_letras.R >> %LOG% 2>&1
 

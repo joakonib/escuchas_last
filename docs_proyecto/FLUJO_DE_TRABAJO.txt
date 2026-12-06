@@ -84,6 +84,9 @@ docs_proyecto/. _quarto.yml hace que el código de los qmd corra desde la raíz.
 
   CÓMO SE LANZA
       Mensual:   actualizar.bat (tarea "Last.fm escuchas", día 1 a las 10:00)
+      Solo datos: bash scripts/descargar_todo.sh [--desde-cero]
+                 (descarga incremental de todas las bases, sin render ni
+                 publicación; A y B la llaman para su fase de descargas)
       Completo:  bash scripts/flujo_nocturno.sh --mes AAAA-MM [--desde-cero]
                  [--reentrenar]
       Apagar el PC solo con la confirmación expresa de Joaquín en ese momento.
@@ -148,8 +151,11 @@ FASE 0. Preparación
 
 FASE 1. Descargas
   1.1 Escuchas de Last.fm (scripts/00.descargar_escuchas.R).
-      - Incremental por defecto. Para bajar todo desde cero: respaldar y quitar
-        data/escuchas.parquet antes de correrlo.
+      - Incremental por defecto, con 7 días de solape (DIAS_SOLAPE): los
+        scrobbles hechos sin conexión llegan después con su fecha original y
+        partir desde la última escucha guardada los perdía; lo repetido se
+        descarta. Para bajar todo desde cero: descargar_todo.sh --desde-cero
+        (respalda, baja, verifica y, si falla, restaura y completa).
       - Verificar contra el respaldo (scripts/01.verificar_escuchas.R): total de
         escuchas no menor, rango de fechas, meses sin escuchas, duplicados. Si
         queda incompleta: restaurar el respaldo y completar en modo incremental.
@@ -175,6 +181,11 @@ FASE 1. Descargas
       - Cobertura: todos los artistas (tope N_ARTISTAS = 5.000; al 24-10-2026
         son 3.271 = 100 % de las escuchas). Unos 19 min por 2.300 artistas.
       - Usa la misma API que 1.1: no correrlos en paralelo (límite de consultas).
+      - Actualización: cada fila guarda la fecha de consulta (consultado). Los
+        artistas consultados hace más de 180 días (DIAS_VIGENCIA) se vuelven a
+        pedir, de los más a los menos escuchados, con un tope de 500 por
+        corrida (N_REFRESCO); si la consulta falla, conserva sus datos. Las
+        filas sin fecha (anteriores al 06-12-2026) cuentan como vencidas.
   1.3 Letras de LRCLIB (scripts/03.descargar_letras.R).
       - Se buscan las canciones con 2 o más escuchas (MIN_ESCUCHAS). Al
         15-11-2026 (base consolidada): 14.390 con letra = 82,8 % de las
@@ -381,10 +392,13 @@ PENDIENTES / PRÓXIMOS PASOS
     o más), "Cada artista, un punto" (beeswarm en Nicho, con vipor) y
     "Cuando Colo-Colo sale campeón" (en Momentos, con prueba de placebo).
     Metodología con las cuatro técnicas nuevas y \beta corregido en Cox.
-    Por hacer: en_corto de nicho, momentos y obsesiones; FUENTES.md (Wagner
-    2002, Bernal 2017, Eyerman y Jamison 1998, Wixted y Ebbesen 1991, Crane
-    y Sornette 2008, Hirt 1992, vipor); render de 07 y 09, revisar en el
-    navegador, reanalizar textos, publicar y commit.
+    Hecho el 06-12-2026 (render, revisión en el navegador y publicación).
+  - Last.fm Pro (desde el 01-12-2026): decidir entre pagar Pro o pasar a
+    ListenBrainz; mientras tanto, sumar el historial ampliado de Spotify.
+    Con Pro, análisis propuestos: duración real de cada canción, deep cuts
+    (oyentes por canción) y similares oficiales frente al mapa de artistas.
+  - "Mi ánimo musical, año a año": el gráfico deja un espacio en blanco a la
+    izquierda (ya estaba antes del 06-12-2026); revisar márgenes en plotly.
 
 HISTORIAL DE CAMBIOS DEL FLUJO
 ------------------------------
@@ -594,3 +608,22 @@ HISTORIAL DE CAMBIOS DEL FLUJO
               nuevos que se quedaron y obsesiones del mes con Kleinberg, que pasa
               a R/rafagas.R); "Subidas y bajadas" compara con 2 meses en vez de
               3; el mensual usa R/estilo_graficos.R en vez de su paleta propia.
+  06-12-2026  scripts/descargar_todo.sh: todas las descargas en un solo script
+              incremental, que usan actualizar.bat (vía Git Bash) y
+              flujo_nocturno.sh; antes cada uno tenía su propia lista. Escuchas
+              con 7 días de solape y oyentes y etiquetas que se renuevan pasados
+              180 días. Primera corrida con N_REFRESCO=5000 (todos los artistas).
+  06-12-2026  Last.fm exige Pro al dueño de la clave para leer su API desde el
+              01-12-2026 (error 33, HTTP 403): escuchas, etiquetas y oyentes quedan
+              en su última descarga (escuchas hasta el 29-11). verificar_acceso_lastfm()
+              (R/datos.R) corta con código 3 y descargar_todo.sh no lo reintenta.
+              La corrida mensual del 02-12 se cortó en seco a las 9:34 (PC apagado o
+              sesión cerrada): los renders figuran "OK" sin ejecutarse y no publicó.
+              Reentrenamiento (temas, playlists y clasificadores; respaldo en
+              data/respaldo/modelos_2026-12-06/) y lanzamientos completos (1.920
+              discos). Correcciones: ejemplos de playlists calculados, nombre de
+              playlist cortado en la coma ("Black Country"), "11.1 años", tema mixto
+              con "NA", hjust de geom_text traducido a plotly en interactivo(),
+              leyenda TRUE/FALSE del enjambre, eje "sem. 105", espacios de format()
+              en tablas con signo y "misma dirección" medida con los decimales
+              visibles. En corto de nicho, momentos y obsesiones; FUENTES.md al día.

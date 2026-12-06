@@ -75,49 +75,9 @@ trap 'rmdir data/flujo.lock 2>/dev/null' EXIT
 
 log "==== Inicio flujo completo (mes $MES, desde cero: $DESDE_CERO) ===="
 
-# 0. Respaldo de las escuchas, siempre, antes de tocar nada
-if [ -f data/escuchas.parquet ]; then
-  cp data/escuchas.parquet "$S/escuchas_respaldo.parquet"
-  log "Respaldo de escuchas hecho"
-elif [ "$DESDE_CERO" = 1 ]; then
-  log "No hay escuchas que respaldar: la descarga desde cero se hace sin verificación"
-fi
-
-# 1. Descargas
-verificar_escuchas() {
-  "$R" scripts/01.verificar_escuchas.R "$S/escuchas_respaldo.parquet"
-}
-if [ "$DESDE_CERO" = 1 ] && [ -f "$S/escuchas_respaldo.parquet" ]; then
-  rm -f data/escuchas.parquet
-  if reintentar 4 "Escuchas desde cero" "$R" scripts/00.descargar_escuchas.R && verificar_escuchas >> "$LOG" 2>&1; then
-    log "Escuchas: descarga desde cero verificada contra el respaldo"
-  else
-    log "Descarga desde cero incompleta: restauro el respaldo y completo de forma incremental"
-    cp "$S/escuchas_respaldo.parquet" data/escuchas.parquet
-    reintentar 4 "Escuchas (incremental)" "$R" scripts/00.descargar_escuchas.R
-  fi
-else
-  reintentar 4 "Escuchas (incremental)" "$R" scripts/00.descargar_escuchas.R
-  if [ -f "$S/escuchas_respaldo.parquet" ] && ! verificar_escuchas >> "$LOG" 2>&1; then
-    log "Escuchas: menos que el respaldo, se restaura"
-    cp "$S/escuchas_respaldo.parquet" data/escuchas.parquet
-  fi
-fi
-# Base consolidada: Last.fm + Spotify en los huecos del scrobbler
-"$R" scripts/01.1.consolidar_escuchas.R >> "$LOG" 2>&1 && log "Base consolidada con Spotify"
-reintentar 4 "Etiquetas" "$R" scripts/02.descargar_tags.R
-reintentar 4 "Letras" "$R" scripts/03.descargar_letras.R
-"$R" scripts/03.1.sumar_letras_web.R >> "$LOG" 2>&1   # letras buscadas en la web, donde LRCLIB no tiene
-"$R" scripts/03.3.marcar_instrumentales.R >> "$LOG" 2>&1   # instrumentales marcadas por Joaquín en input/letras_por_revisar.xlsx
-# Embeddings de las letras: único paso en Python (entorno .venv), incremental
-[ -x .venv/Scripts/python.exe ] && reintentar 2 "Embeddings de letras" .venv/Scripts/python.exe scripts/03.2.embeddings_letras.py
-# Vectores de las ideas ancla del reporte de letras (scripts/anclas_letras.csv), mismo modelo
-[ -x .venv/Scripts/python.exe ] && reintentar 2 "Embeddings de anclas" .venv/Scripts/python.exe scripts/03.4.embeddings_anclas.py
-reintentar 4 "Clima" "$R" scripts/04.descargar_clima.R
-# Audio de las canciones de mis playlists (ReccoBeats); incremental
-reintentar 4 "Audio" "$R" scripts/04.1.descargar_audio.R
-# Año de lanzamiento de cada disco (MusicBrainz, 1 consulta por segundo); incremental
-reintentar 4 "Lanzamientos" "$R" scripts/04.2.descargar_lanzamientos.R
+# 0 y 1. Respaldo de las escuchas y descarga incremental de todas las bases (scripts/descargar_todo.sh)
+if [ "$DESDE_CERO" = 1 ]; then ARG=--desde-cero; else ARG=; fi
+FLUJO_CANDADO_TOMADO=1 LOG_DESCARGAS="$LOG" bash scripts/descargar_todo.sh $ARG || log "Alguna descarga falló (ver arriba); sigo con lo que hay"
 
 # 2. Chequeo de letras
 "$R" scripts/05.chequear_letras.R >> "$LOG" 2>&1

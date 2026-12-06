@@ -140,7 +140,8 @@ En este cruce Last.fm es la fuente principal, ya que una escucha de Spotify solo
 `r as.character(ciro("guardia", "ciro-lateral"))`Estas reglas protegen los datos en cada corrida.
 
 - **Nada se pisa a medias:** cada archivo se guarda primero en uno temporal y luego se reemplaza, de modo que un corte no daña la versión anterior.
-- **Todo es incremental:** cada script retoma donde quedó, por lo cual reintentar no duplica nada.
+- **Todo es incremental:** cada script retoma donde quedó, por lo cual reintentar no duplica nada. Todas las descargas están en un solo script, `scripts/descargar_todo.sh`, que usan los dos flujos.
+- **Sin reintentos inútiles:** si una API niega el acceso por la clave (como Last.fm sin Pro), el paso se registra como fallido y no se reintenta.
 - **Si falla un render, no se publica:** así nunca se sube un HTML viejo como si fuera nuevo.
 - **Un solo flujo a la vez:** el candado `data/flujo.lock` lo asegura.
 - **Mis decisiones mandan:** una canción solo pasa a instrumental si la marco en el Excel de revisión, y una entrada con `forzar` en `data/letras_web.json` reemplaza incluso una letra de LRCLIB.

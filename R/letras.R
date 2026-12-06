@@ -122,7 +122,8 @@ describir_temas <- function(terminos) {
     mejor[ij[2]] <- ij[1]
     p[ij[1], ] <- 0; p[, ij[2]] <- 0
   }
-  principales <- apply(terminos[1:3, , drop = FALSE], 2, paste, collapse = ", ")
+  #### un grupo pequeño puede tener menos de tres palabras: sin na.omit() el nombre mostraba "NA"
+  principales <- apply(terminos[1:3, , drop = FALSE], 2, function(x) paste(na.omit(x), collapse = ", "))
   tibble::tibble(
     tema = seq_len(ncol(terminos))
     ,tema_nombre = ifelse(is.na(mejor), paste0("Tema mixto: ", principales), temas_conocidos$tema_nombre[mejor])

@@ -73,6 +73,11 @@ Se actualiza cada vez que se agrega una fuente nueva.
 | Kleinberg (2003), *Bursty and hierarchical structure in streams*, Data Mining and Knowledge Discovery | Detección de ráfagas con un autómata de dos estados y el algoritmo de Viterbi | Reporte general: "Temporadas de obsesión" (Obsesiones y amores olvidados) |
 | Cox (1972), *Regression models and life-tables*, JRSS B; Grambsch y Therneau (1994), prueba de riesgos proporcionales; Hosmer, Lemeshow y Sturdivant (2013), *Applied Logistic Regression* | Modelo de Cox para la permanencia de un artista y regresión logística para la exploración en una sesión | Reporte general: "¿Cuánto dura un amor musical?" (Laboratorio) y "¿Qué me empuja a explorar?" |
 | Rabiner (1989), *A tutorial on hidden Markov models*, Proceedings of the IEEE; Visser y Speekenbrink (2010), *depmixS4*, Journal of Statistical Software; Schwarz (1978), *Estimating the dimension of a model*, Annals of Statistics | Modelo oculto de Markov gaussiano sobre las sesiones; número de estados con BIC | Reporte general: "Mis modos de escucha" (Mi ánimo musical) |
+| Wagner, Soumerai, Zhang y Ross-Degnan (2002), *Segmented regression analysis of interrupted time series studies in medication use research*, Journal of Clinical Pharmacy and Therapeutics; Bernal, Cummins y Gasparrini (2017), *Interrupted time series regression for the evaluation of public health interventions: a tutorial*, International Journal of Epidemiology | Serie de tiempo interrumpida: regresión segmentada con salto de nivel y cambio de pendiente, con errores AR(1) | Reporte general: "El estallido social" (Momentos) |
+| Eyerman y Jamison (1998), *Music and Social Movements: Mobilizing Traditions in the Twentieth Century*, Cambridge University Press | Las protestas reactivan canciones y escenas locales | Reporte general: "El estallido social" (Momentos) |
+| Wixted y Ebbesen (1991), *On the form of forgetting*, Psychological Science; Crane y Sornette (2008), *Robust dynamic classes revealed by measuring the response function of a social system*, PNAS | Ley de potencia frente a exponencial en el olvido y en la atención | Reporte general: "La vida de un disco" (Obsesiones) |
+| Hirt, Zillmann, Erickson y Kennedy (1992), *Costs and benefits of allegiance: changes in fans' self-ascribed competencies after team victory versus defeat*, Journal of Personality and Social Psychology | El ánimo de los hinchas tras un triunfo del equipo propio | Reporte general: "Cuando Colo-Colo sale campeón" (Momentos), estudio de eventos con prueba de placebo |
+| Sherrill-Mix y Clarke (2017), `vipor`: *Plot Categorical Data Using Quasirandom Noise and Density Estimates* (paquete de R) | Posición cuasialeatoria de los puntos en un enjambre (beeswarm) | Reporte general: "Cada artista, un punto" (¿Qué tan de nicho?) |
 
 ## Cruces
 
@@ -92,6 +97,8 @@ Se actualiza cada vez que se agrega una fuente nueva.
 | Fuente | Qué se toma | Dónde se usa |
 |---|---|---|
 | Estado de excepción constitucional de catástrofe en Chile (18-03-2020 al 30-09-2021) | Fechas del período "pandemia" | Sección "Antes, durante y después de la pandemia" |
+| Estallido social en Chile (18-10-2019) | Fecha del corte de la serie interrumpida | Pestaña "El estallido social" |
+| [Wikipedia, Colo-Colo](https://es.wikipedia.org/wiki/Club_Social_y_Deportivo_Colo-Colo) y artículos de cada torneo | Fecha en que se aseguró cada título de liga dentro del historial (13-04-2014, 09-12-2017, 23-10-2022 y 10-11-2024) | Pestaña "Cuando Colo-Colo sale campeón" |
 
 ## Decisiones propias (no vienen de una fuente)
 

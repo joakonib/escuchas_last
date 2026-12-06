@@ -10,8 +10,13 @@ source("R/datos.R")
 # 1. Configuración ------
 api_key <- Sys.getenv("LASTFM_API_KEY")
 if (api_key == "") stop("Falta LASTFM_API_KEY en .Renviron")
+verificar_acceso_lastfm(api_key)
 
 n_artistas <- as.integer(Sys.getenv("N_ARTISTAS", "5000"))  # tope; 5000 cubre a todos los artistas (3.282 al 08-11-2026)
+#### oyentes y etiquetas cambian con el tiempo: lo consultado hace más de DIAS_VIGENCIA días se vuelve
+#### a pedir, partiendo por los artistas más escuchados y con un tope de N_REFRESCO por corrida
+dias_vigencia <- as.integer(Sys.getenv("DIAS_VIGENCIA", "180"))
+n_refresco <- as.integer(Sys.getenv("N_REFRESCO", "500"))
 
 top <- leer_parquet(archivo_escuchas()) %>%
   count(artista, sort = TRUE) %>%
@@ -34,11 +39,21 @@ pedir_lastfm <- function(metodo, artista) {
 }
 
 ## 2.2 Descarga por lotes ------
-#### si una consulta falla, el artista se reintenta en la próxima corrida
+#### si una consulta falla, el artista se reintenta en la próxima corrida (y conserva sus datos anteriores).
+#### consultado: fecha de la consulta; las filas anteriores al 06-12-2026 no la tienen y cuentan como vencidas
 descargar <- function(archivo, vacio, pedir, nombre) {
   previos <- if (file.exists(archivo)) leer_parquet(archivo) else vacio
-  pendientes <- setdiff(top$artista, previos$artista)
-  message(nombre, ": artistas por consultar: ", length(pendientes))
+  if (!"consultado" %in% names(previos)) previos$consultado <- as.Date(rep(NA, nrow(previos)))
+  vencidos <- previos %>%
+    group_by(artista) %>%
+    summarise(fecha = suppressWarnings(max(consultado, na.rm = TRUE)), .groups = "drop") %>%
+    filter(!is.finite(fecha) | fecha < Sys.Date() - dias_vigencia) %>%
+    pull(artista)
+  #### intersect conserva el orden de top: primero los más escuchados
+  vencidos <- head(intersect(top$artista, vencidos), n_refresco)
+  nuevos_art <- setdiff(top$artista, previos$artista)
+  pendientes <- c(nuevos_art, vencidos)
+  message(nombre, ": artistas nuevos: ", length(nuevos_art), " | por actualizar: ", length(vencidos))
   lotes <- split(pendientes, ceiling(seq_along(pendientes) / 200))
   total <- reduce(seq_along(lotes), function(acumulado, i) {
     nuevos <- map(lotes[[i]], function(a) tryCatch(pedir(a), error = function(e) {
@@ -46,7 +61,10 @@ descargar <- function(archivo, vacio, pedir, nombre) {
       NULL
     })) %>%
       list_rbind()
-    acumulado <- bind_rows(acumulado, nuevos)
+    if (nrow(nuevos) > 0) {
+      nuevos$consultado <- Sys.Date()
+      acumulado <- bind_rows(filter(acumulado, !artista %in% nuevos$artista), nuevos)
+    }
     guardar_parquet(acumulado, archivo)
     message(nombre, ": lote ", i, "/", length(lotes))
     acumulado

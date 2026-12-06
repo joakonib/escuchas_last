@@ -111,6 +111,17 @@ interactivo <- function(p, tooltip = "text") {
     eje$fixedrange <- TRUE
     eje
   })
+  #### ggplotly ignora el hjust de geom_text y centra cada etiqueta sobre su punto: se traduce a
+  #### textposition (hjust 0 = a la derecha, 1 = a la izquierda). Solo si cada capa de texto dio
+  #### una traza, para no asignar la posición a la etiqueta equivocada
+  capas_texto <- Filter(function(l) inherits(l$geom, "GeomText"), p$layers)
+  trazas_texto <- which(vapply(g$x$data, function(t) identical(t$mode, "text"), TRUE))
+  if (length(capas_texto) > 0 && length(capas_texto) == length(trazas_texto)) {
+    for (k in seq_along(trazas_texto)) {
+      hj <- as.numeric(capas_texto[[k]]$aes_params$hjust %||% 0.5)
+      g$x$data[[trazas_texto[k]]]$textposition <- if (hj <= 0.25) "middle right" else if (hj >= 0.75) "middle left" else "middle center"
+    }
+  }
   #### borde blanco entre barras para separar los tonos claros
   g$x$data <- purrr::map(g$x$data, function(traza) {
     if (identical(traza$type, "bar")) traza$marker$line <- list(color = "#ffffff", width = 1.5)

@@ -182,14 +182,14 @@ en_corto <- c(
   perfil = paste0("El post-punk es mi género principal (", pct(cf$pp_total %||% NA), " de las escuchas), seguido por una familia amplia de metal, y un "
                   ,pct(cf$chile %||% NA), " de lo que escucho con país identificado es chileno.")
   ,generos = "Dentro de una sesión suelo quedarme en la misma familia de géneros, bastante más de lo que se esperaría por azar."
-  ,nicho = "Escucho sobre todo artistas conocidos pero no masivos, con escena propia, lejos del mainstream sin ser secretos."
+  ,nicho = "Escucho sobre todo artistas conocidos pero no masivos, y lo más de nicho viene de la escena chilena, cuyo artista típico tiene menos de una décima parte de los oyentes del resto."
   ,huella = "En algunas bandas chilenas pequeñas, una parte visible de todas sus reproducciones en Last.fm corresponde a mí."
   ,tiempo = "Cuánto escucho cambia con las etapas de mi vida más que con los meses del año, por lo cual ningún modelo le gana al promedio reciente."
   ,ritmo = "Escucho en horario de oficina y todavía bastante en formato de disco, mientras que mis saltos de un artista a otro son casi imposibles de adivinar."
   ,artistas = "Mis artistas forman comunidades según con quién comparten sesión, las cuales no calzan del todo con los géneros."
   ,explorar = "Pasé de un gusto especializado en metal a uno omnívoro, aunque a igual cantidad de escuchas hoy descubro menos artistas que antes."
   ,genealogia = "La mayoría de mis descubrimientos llegó de la mano de otro artista que sonaba poco antes."
-  ,momentos = "Cómo cambia lo que escucho según el momento del día, la estación del año y la pandemia."
+  ,momentos = "El estallido me acercó por unos meses a la música en español, la pandemia me hizo escuchar menos y los títulos de Colo-Colo no dejan una marca clara en lo que escucho."
   ,animo = "Mi música cae en el cuadrante tenso y oscuro, y con los años mis sesiones pasaron de un modo de exploración a uno de volver a lo conocido."
   ,clima = "El clima casi no se relaciona con lo que escucho, ya que mi música sigue más la rutina que el ambiente."
   ,eras = "Del metal clásico pasé al post-punk en 2018, el cual sigue mandando aunque va cambiando de compañía."
@@ -197,7 +197,7 @@ en_corto <- c(
   ,laboratorio = "Otras técnicas confirman que mi gusto avanzó por etapas, que un artista suele acompañarme por más de una década y que una máquina adivina cuándo escucho solo algo mejor que el azar."
   ,letras = "Cerca de un tercio de lo que escucho con letra está en español, y los temas de las letras se reparten sin que ninguno domine."
   ,psico = "Una lectura lúdica de lo que dice la investigación sobre gustos intensos como los míos."
-  ,obsesiones = "Mis artistas me acompañan por años, aunque a través de temporadas intensas, y cuando se van, el adiós suele venir de a poco."
+  ,obsesiones = "Mis artistas me acompañan por años a través de temporadas intensas, un disco nuevo tiene un primer mes fuerte y luego una cola larga de escuchas, y cuando un artista se va, el adiós suele venir de a poco."
   ,hitos = "Las canciones que marcaron cada cifra redonda en el conteo de mis escuchas."
   ,explorador = "Todos los artistas con al menos 20 escuchas, para buscar y ordenar."
 )
@@ -486,13 +486,15 @@ enjambre <- enjambre %>%
          ,y = as.integer(fila) + 0.42 * desvio / max(abs(desvio), 1e-9)) %>%
   ungroup()
 
+#### ggplotly no usa los labels de la escala en la leyenda (mostraba TRUE/FALSE): el color va con su nombre
+enjambre <- mutate(enjambre, origen = factor(if_else(chileno, "Chilenos", "Del resto del mundo"), levels = c("Chilenos", "Del resto del mundo")))
 p <- ggplot(enjambre, aes(x, y)) +
   geom_vline(xintercept = c(1e4, 1e5, 1e6), color = "#e2e1dc", linewidth = 0.4) +
-  geom_point(aes(size = mias, color = chileno
+  geom_point(aes(size = mias, color = origen
                  ,text = paste0("<b>", artista, "</b><br>", fila, if_else(chileno, " · chileno", "")
                                 ,"<br>", format(oyentes, big.mark = ".", decimal.mark = ","), " oyentes en Last.fm<br>", format(mias, big.mark = ".", decimal.mark = ","), " escuchas mías"))
              ,alpha = 0.75, stroke = 0) +
-  scale_color_manual(values = c(`TRUE` = verde, `FALSE` = gris), labels = c(`TRUE` = "Chilenos", `FALSE` = "Del resto del mundo"), name = NULL) +
+  scale_color_manual(values = c(Chilenos = verde, `Del resto del mundo` = gris), name = NULL) +
   scale_size(range = c(1.3, 9), guide = "none") +
   scale_x_log10(breaks = c(1e3, 1e4, 1e5, 1e6, 1e7), labels = c("1 mil", "10 mil", "100 mil", "1 millón", "10 millones")) +
   scale_y_continuous(breaks = seq_along(levels(enjambre$fila)), labels = levels(enjambre$fila)) +
@@ -1866,7 +1868,7 @@ interactivo(p)
 
 ```{r}
 #| label: estallido-tabla
-fmt_efecto <- function(x, ee, sig) ifelse(is.na(x), "—", paste0(ifelse(x >= 0, "+", "−"), coma(abs(x) * 100, 1), " pp", ifelse(sig, " ✓", "")))
+fmt_efecto <- function(x, ee, sig) ifelse(is.na(x), "—", paste0(ifelse(x >= 0, "+", "−"), trimws(coma(abs(x) * 100, 1)), " pp", ifelse(sig, " ✓", "")))
 tabla(efectos_18o %>% transmute(medida
                                ,salto = fmt_efecto(salto, salto_ee, salto_sig)
                                ,pendiente = fmt_efecto(pendiente, pendiente_ee, pendiente_sig)
@@ -1953,7 +1955,8 @@ placebo_cc <- map_dfr(1:2000, function(i) efecto_azar %>% slice_sample(n = 4) %>
 p_cc <- map_dbl(names(promedio_cc), ~ mean(abs(placebo_cc[[.x]]) >= abs(promedio_cc[[.x]])))
 names(p_cc) <- names(promedio_cc)
 
-fmt_d <- function(x, d = 2) paste0(ifelse(x >= 0, "+", "−"), coma(abs(x), d))
+#### trimws: format() rellena con espacios para alinear un vector ("+ 3,8 pp")
+fmt_d <- function(x, d = 2) paste0(ifelse(x >= 0, "+", "−"), trimws(coma(abs(x), d)))
 tabla(efectos_cc %>% transmute(titulo, fecha = fmt_fecha(fecha)
                               ,por_dia = paste0(coma(por_dia_antes, 0), " → ", coma(por_dia_despues, 0))
                               ,valencia = fmt_d(d_valencia), energia = fmt_d(d_energia)
@@ -1972,7 +1975,12 @@ tabla(efectos_cc %>% transmute(titulo, fecha = fmt_fecha(fecha)
 #### texto: cambios promedio, su comparación con el placebo y si algún cambio tiene el mismo signo en los cuatro títulos
 sig_cc <- names(p_cc)[p_cc < 0.05]
 nombres_cc <- c(d_por_dia = "las escuchas por día", d_valencia = "la valencia", d_energia = "la energía", d_chilenos = "el peso de los chilenos")
-mismo_signo <- names(promedio_cc)[map_lgl(names(promedio_cc), ~ length(unique(sign(efectos_cc[[.x]]))) == 1)]
+#### el signo se mira con los decimales que muestra la tabla: un "+0,00" no cuenta como alza
+decimales_cc <- c(d_chilenos = 3)
+mismo_signo <- names(promedio_cc)[map_lgl(names(promedio_cc), function(v) {
+  signos <- sign(janitor::round_half_up(efectos_cc[[v]], if (is.na(decimales_cc[v])) 2 else decimales_cc[v]))
+  all(signos != 0) && length(unique(signos)) == 1
+})]
 sube_baja <- function(x) if (x >= 0) "subió" else "bajó"
 texto_cc <- paste0(
   "En la semana que siguió a los cuatro títulos de liga, mis escuchas por día cambiaron en promedio un ", fmt_d(promedio_cc$d_por_dia * 100, 0), "%, la valencia "
@@ -2918,13 +2926,22 @@ gamma_sem <- as_tibble(modelo_lda@gamma, .name_repair = function(x) as.character
 peak <- gamma_sem %>% group_by(playlist, anio) %>% summarise(peso = mean(peso), .groups = "drop") %>%
   group_by(playlist) %>% slice_max(peso, n = 1, with_ties = FALSE) %>% select(playlist, anio_peak = anio)
 
+#### la lista se guarda aparte: cortar el texto en la primera coma partía nombres como "Black Country, New Road"
+lista_pl <- lapply(seq_len(k_lda), function(i) names(sort(beta[i, ], decreasing = TRUE))[1:6])
 playlists <- tibble(
   playlist = seq_len(k_lda)
-  ,artistas = apply(beta, 1, function(b) paste(names(sort(b, decreasing = TRUE))[1:6], collapse = ", "))
+  ,artistas = vapply(lista_pl, paste, "", collapse = ", ")
+  ,principal = vapply(lista_pl, `[`, "", 1)
 ) %>%
   left_join(peak, by = "playlist") %>%
   arrange(anio_peak) %>%
-  mutate(nombre = paste0("La de ", anio_peak, ": ", sub(",.*", "", artistas)))
+  mutate(nombre = paste0("La de ", anio_peak, ": ", principal))
+#### para el texto: la playlist de un artista ancla y los tres que más la acompañan
+mezcla_pl <- function(ancla) {
+  i <- which(vapply(lista_pl, function(l) ancla %in% l, TRUE))[1]
+  if (is.na(i)) return(NULL)
+  paste0(ancla, " junto a ", y_lista(head(setdiff(lista_pl[[i]], ancla), 3)))
+}
 
 gamma <- gamma_sem %>%
   group_by(anio, playlist) %>%
@@ -2956,7 +2973,7 @@ tabla(select(playlists, nombre, artistas), titulo = "Qué hay en cada playlist o
 ```
 
 ::: {.callout-note appearance="simple" icon="false"}
-**¿Qué me dice?** El modelo no tiene información respecto a géneros ni fechas, ya que solo observa qué artistas comparten semana. Aun así, cada playlist oculta corresponde a una etapa de mi vida, dado que aparece, domina un par de años y luego se apaga para dar paso a la siguiente, lo cual confirma con otra técnica lo que mostraron las eras. En este sentido, resultan interesantes las mezclas que arma el modelo, las cuales juntan artistas de géneros muy distintos que escuché en la misma época, tal como ocurre con Tom Waits junto a Charly García y Judas Priest, o con Tenemos Explosivos junto a Deafheaven, Macha y el Bloque Depresivo y Napalm Death.
+**¿Qué me dice?** El modelo no tiene información respecto a géneros ni fechas, ya que solo observa qué artistas comparten semana. Aun así, cada playlist oculta corresponde a una etapa de mi vida, dado que aparece, domina un par de años y luego se apaga para dar paso a la siguiente, lo cual confirma con otra técnica lo que mostraron las eras. En este sentido, resultan interesantes las mezclas que arma el modelo, las cuales juntan artistas de géneros muy distintos que escuché en la misma época, tal como ocurre con `r paste(c(mezcla_pl("Tom Waits"), mezcla_pl("Tenemos Explosivos")), collapse = ", o con ")`.
 :::
 
 #### ⏳ ¿Cuánto dura un amor musical?
@@ -3002,7 +3019,7 @@ interactivo(p)
 ```
 
 ::: {.callout-note appearance="simple" icon="false"}
-**¿Qué me dice?** De `r nrow(vidas)` artistas que escuché al menos 20 veces, `r sum(vidas$abandonado)` ya los "abandoné". La vida media de un amor musical, es decir, el momento en que la mitad de los artistas ya dejó de sonar, es de unos `r redondear(vida_media / 12, 1)` años, lo cual indica que cuando un artista entra a mi vida tiende a quedarse por mucho tiempo. La comparación entre artistas chilenos y extranjeros tiene un valor p de `r format(redondear(p_valor, 3), decimal.mark = ",")` (prueba log-rank), por lo cual `r if (p_valor < 0.05) "la diferencia es estadísticamente significativa" else "no hay evidencia suficiente de que unos duren más que otros"`.
+**¿Qué me dice?** De `r nrow(vidas)` artistas que escuché al menos 20 veces, `r sum(vidas$abandonado)` ya los "abandoné". La vida media de un amor musical, es decir, el momento en que la mitad de los artistas ya dejó de sonar, es de unos `r coma(vida_media / 12, 1)` años, lo cual indica que cuando un artista entra a mi vida tiende a quedarse por mucho tiempo. La comparación entre artistas chilenos y extranjeros tiene un valor p de `r format(redondear(p_valor, 3), decimal.mark = ",")` (prueba log-rank), por lo cual `r if (p_valor < 0.05) "la diferencia es estadísticamente significativa" else "no hay evidencia suficiente de que unos duren más que otros"`.
 :::
 
 
@@ -3869,7 +3886,7 @@ p <- ggplot(curva_media, aes(semana)) +
   geom_col(aes(y = share, text = paste0("<b>Semana ", semana + 1, "</b><br>", pct(share), " de las escuchas de un disco típico")), fill = "#cfcec9", width = 0.9) +
   geom_line(aes(y = ajuste, group = 1, text = paste0("Curva ajustada (", tolower(mejor_vida), "): ", pct(ajuste))), color = verde, linewidth = 1.1) +
   scale_y_continuous(labels = pct, expand = expansion(mult = c(0, 0.05))) +
-  scale_x_continuous(breaks = seq(0, 104, 13), labels = function(x) paste0("sem. ", x + 1)) +
+  scale_x_continuous(breaks = c(seq(0, semanas_max - 13, 13), semanas_max - 1), labels = function(x) paste0("sem. ", x + 1)) +
   labs(title = "Cómo se apaga un disco"
        ,subtitle = paste0("% de las escuchas de sus dos primeros años que cae en cada semana (promedio de ", nrow(por_disco)
                           ," discos); en verde, la curva que mejor ajusta: ", tolower(mejor_vida))

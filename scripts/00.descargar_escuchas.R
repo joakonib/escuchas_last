@@ -14,13 +14,18 @@ usuario <- Sys.getenv("LASTFM_USER")
 if (api_key == "" || usuario == "") {
   stop("Faltan LASTFM_API_KEY y/o LASTFM_USER en .Renviron")
 }
+verificar_acceso_lastfm(api_key)
 
 # 2. Punto de partida ------
 archivo <- "data/escuchas.parquet"
 dir.create("data", showWarnings = FALSE)
 
 previas <- if (file.exists(archivo)) leer_parquet(archivo) else NULL
-desde <- if (is.null(previas) || nrow(previas) == 0) 0 else max(previas$uts) + 1
+#### se vuelven a pedir los últimos DIAS_SOLAPE días (7 por defecto): los scrobbles hechos sin conexión
+#### llegan a Last.fm con su fecha original, después de otros más nuevos, y partir desde la última
+#### escucha guardada los perdía. Lo repetido se descarta con distinct() al final
+dias_solape <- as.numeric(Sys.getenv("DIAS_SOLAPE", "7"))
+desde <- if (is.null(previas) || nrow(previas) == 0) 0 else max(0, max(previas$uts) - dias_solape * 86400)
 
 # 3. Funciones de descarga ------
 pedir_pagina <- function(pagina) {
@@ -79,5 +84,5 @@ if (total_paginas == 0) {
     arrange(uts)
 
   guardar_parquet(escuchas, archivo)
-  message("Escuchas nuevas: ", nrow(nuevas), " | total: ", nrow(escuchas))
+  message("Escuchas nuevas: ", nrow(escuchas) - nrow(previas %||% tibble()), " (", nrow(nuevas), " descargadas, con el solape) | total: ", nrow(escuchas))
 }

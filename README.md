@@ -67,6 +67,7 @@ No se suben a GitHub (`.gitignore`): `data/`, `reportes/`, `input/`, `.Renviron`
 | `05.chequear_letras.R` | Resume las letras: filas, % encontradas, instrumentales, duplicadas, vacías y % de escuchas con letra. |
 | `06.chequear_estilo.R` | Revisa que los textos del reporte sigan `docs_proyecto/ESTILO.md`. Solo informa. |
 | `08.generar_reporte_mensual.R` | Renderiza el reporte de un mes (por defecto, el anterior), lo guarda en `reportes/` y lo copia a `reportes_qmd/`. |
+| `descargar_todo.sh` | Descarga incremental de todas las bases, sin render ni publicación: `[--desde-cero]`. La usan `actualizar.bat` y `flujo_nocturno.sh`. |
 | `flujo_nocturno.sh` | Corrida completa: `[--mes AAAA-MM] [--desde-cero] [--reentrenar] [--apagar]`. |
 
 Si una consulta falla por la red, la canción o el artista no se registra y se reintenta en la próxima corrida.
@@ -93,9 +94,9 @@ Si una consulta falla por la red, la canción o el artista no se registra y se r
 
 ## Uso
 
-1. Crear `.Renviron` en la raíz con `LASTFM_API_KEY=...` y `LASTFM_USER=...` (API key en https://www.last.fm/api/account/create).
+1. Crear `.Renviron` en la raíz con `LASTFM_API_KEY=...` y `LASTFM_USER=...` (API key en https://www.last.fm/api/account/create). Desde el 01-12-2026 Last.fm exige que el dueño de la clave tenga Last.fm Pro para leer datos de la API (error 33); sin Pro, las escuchas y las etiquetas no se actualizan y la descarga lo registra sin reintentar.
 2. Instalar `pacman`: los demás paquetes se cargan, y se instalan si faltan, con `pacman::p_load`.
-3. Correr `actualizar.bat`, o los pasos por separado:
+3. Correr `actualizar.bat`, solo las descargas con `bash scripts/descargar_todo.sh`, o los pasos por separado:
    ```
    Rscript scripts/00.descargar_escuchas.R
    Rscript scripts/02.descargar_tags.R
